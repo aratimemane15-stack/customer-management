@@ -1,0 +1,83 @@
+
+<div class="dashboard">
+
+  <header class="header">
+    <h2>Customer Management</h2>
+    <button class="logout-btn" (click)="logout()">Logout</button>
+  </header>
+
+  <div class="content">
+
+    <div class="title-section">
+      <div>
+        <h2>Customer List</h2>
+        <p>Manage all your customers</p>
+      </div>
+
+      <button class="add-btn" (click)="addCustomer()">
+        + Add Customer
+      </button>
+    </div>
+
+    <p class="success" *ngIf="successMessage">
+      {{ successMessage }}
+    </p>
+
+    <p class="error" *ngIf="errorMessage">
+      {{ errorMessage }}
+    </p>
+
+    <div *ngIf="loading">Loading customers...</div>
+
+    <div class="table-container" *ngIf="!loading">
+
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Mobile</th>
+            <th>City</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let c of customers">
+
+            <td>{{ c.customerId }}</td>
+            <td>{{ c.customerName }}</td>
+            <td>{{ c.emailAddress }}</td>
+            <td>{{ c.mobileNumber }}</td>
+            <td>{{ c.city }}</td>
+
+            <td class="actions">
+
+              <button
+                class="edit-btn"
+                (click)="editCustomer(c.customerId)">
+                Edit
+              </button>
+
+              <button
+                class="delete-btn"
+                (click)="deleteCustomer(c.customerId)">
+                Delete
+              </button>
+
+            </td>
+
+          </tr>
+
+          <tr *ngIf="customers.length === 0">
+            <td colspan="6">No customers found</td>
+          </tr>
+
+        </tbody>
+      </table>
+
+    </div>
+
+  </div>
+</div>
