@@ -1,4 +1,3 @@
-
 import { Injectable } from '@angular/core';
 
 @Injectable({
@@ -7,34 +6,60 @@ import { Injectable } from '@angular/core';
 export class TokenService {
 
   private readonly TOKEN_KEY = 'access_token';
-  private readonly EXPIRY_KEY = 'token_expiry';
+  private readonly EXPIRY_KEY = 'token_expiration';
+
+  // SAVE TOKEN
 
   setToken(token: string, expiration: string): void {
-
-    localStorage.setItem(this.TOKEN_KEY, token);
-    localStorage.setItem(this.EXPIRY_KEY, expiration);
+    sessionStorage.setItem(this.TOKEN_KEY, token);
+    sessionStorage.setItem(this.EXPIRY_KEY, expiration);
   }
+
+  // GET TOKEN
 
   getToken(): string | null {
-
-    return localStorage.getItem(this.TOKEN_KEY);
+    return sessionStorage.getItem(this.TOKEN_KEY);
   }
 
-  isTokenAvailable(): boolean {
+  // CHECK TOKEN EXPIRED
+
+  isTokenExpired(): boolean {
 
     const token = this.getToken();
-    const expiry = localStorage.getItem(this.EXPIRY_KEY);
 
-    if (!token || !expiry) {
-      return false;
+    if (!token) {
+      return true;
     }
 
-    return new Date(expiry).getTime() > Date.now();
+    const expiration = sessionStorage.getItem(this.EXPIRY_KEY);
+
+    if (!expiration) {
+      return true;
+    }
+
+    const expiryTime = new Date(expiration).getTime();
+
+    if (
+      Number.isNaN(expiryTime) ||
+      expiryTime <= Date.now()
+    ) {
+      this.clearToken();
+      return true;
+    }
+
+    return false;
   }
 
-  removeToken(): void {
+  // CHECK TOKEN AVAILABLE
 
-    localStorage.removeItem(this.TOKEN_KEY);
-    localStorage.removeItem(this.EXPIRY_KEY);
+  isTokenAvailable(): boolean {
+    return !this.isTokenExpired();
+  }
+
+  // CLEAR TOKEN
+
+  clearToken(): void {
+    sessionStorage.removeItem(this.TOKEN_KEY);
+    sessionStorage.removeItem(this.EXPIRY_KEY);
   }
 }

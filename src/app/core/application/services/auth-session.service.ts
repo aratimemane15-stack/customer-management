@@ -1,7 +1,7 @@
-
 import { Injectable } from '@angular/core';
-import { Router } from '@angular/router';
 
+import { LoginUseCase } from '../use-cases/login.usecase';
+import { LoginInputDto } from '../dto/auth/login-input.dto';
 import { TokenService } from '../../services/token.service';
 
 @Injectable({
@@ -10,16 +10,24 @@ import { TokenService } from '../../services/token.service';
 export class AuthSessionService {
 
   constructor(
-    private tokenService: TokenService,
-    private router: Router
+    private loginUseCase: LoginUseCase,
+    private tokenService: TokenService
   ) {}
 
+  login(input: LoginInputDto) {
+    return this.loginUseCase.execute(input);
+  }
+
+  saveSession(token: string, expiration: string): void {
+    this.tokenService.setToken(token, expiration);
+  }
+
   logout(): void {
-    this.tokenService.removeToken();
-    this.router.navigate(['/login']);
+    this.tokenService.clearToken();
   }
 
   isAuthenticated(): boolean {
-    return this.tokenService.isTokenAvailable();
+    return !!this.tokenService.getToken() &&
+      !this.tokenService.isTokenExpired();
   }
 }

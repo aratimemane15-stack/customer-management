@@ -1,0 +1,122 @@
+.payment-container {
+  max-width: 750px;
+  margin: 40px auto;
+  padding: 20px;
+}
+
+.payment-card {
+  background: #fff;
+  padding: 30px;
+  border-radius: 12px;
+  box-shadow: 0 3px 15px rgba(0, 0, 0, 0.1);
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+  gap: 15px;
+}
+
+.header h2 {
+  margin: 0;
+  color: #222;
+}
+
+.header p {
+  color: #777;
+  margin-top: 6px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: #333;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 15px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  outline: none;
+  border-color: #2563eb;
+}
+
+.form-group input[readonly] {
+  background: #f1f1f1;
+}
+
+.button-group {
+  display: flex;
+  gap: 12px;
+  margin-top: 25px;
+}
+
+.save-btn,
+.cancel-btn,
+.back-btn {
+  padding: 11px 20px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.save-btn {
+  background: #2563eb;
+  color: white;
+}
+
+.save-btn:disabled {
+  background: #999;
+  cursor: not-allowed;
+}
+
+.cancel-btn,
+.back-btn {
+  background: #e5e7eb;
+  color: #333;
+}
+
+.error {
+  color: #dc2626;
+  margin-top: 12px;
+}
+
+.success {
+  color: #16a34a;
+  margin-top: 12px;
+}
+
+@media (max-width: 600px) {
+  .payment-container {
+    margin: 15px auto;
+    padding: 10px;
+  }
+
+  .payment-card {
+    padding: 20px;
+  }
+
+  .header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

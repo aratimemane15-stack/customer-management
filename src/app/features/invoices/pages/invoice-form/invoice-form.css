@@ -1,0 +1,150 @@
+
+.form-container {
+  min-height: 100vh;
+  background: #f4f6f9;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 30px;
+}
+
+.form-card {
+  width: 100%;
+  max-width: 850px;
+  background: white;
+  padding: 35px;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+}
+
+h2 {
+  color: #263238;
+  margin-bottom: 5px;
+}
+
+.subtitle {
+  color: #777;
+  margin-bottom: 25px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 18px;
+  flex: 1;
+}
+
+.form-group label {
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: #444;
+}
+
+.form-group input,
+.form-group select {
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 14px;
+  outline: none;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  border-color: #2563eb;
+}
+
+.product-row {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+  padding: 15px;
+  margin-bottom: 15px;
+  background: #f8fafc;
+  border-radius: 8px;
+}
+
+.remove-btn {
+  background: #dc3545;
+  color: white;
+  border: none;
+  padding: 12px 15px;
+  border-radius: 6px;
+  cursor: pointer;
+  margin-bottom: 18px;
+}
+
+.add-product-btn {
+  background: #0d6efd;
+  color: white;
+  border: none;
+  padding: 11px 18px;
+  border-radius: 6px;
+  cursor: pointer;
+  margin-bottom: 20px;
+}
+
+.total-section {
+  background: #eaf2ff;
+  padding: 15px;
+  text-align: right;
+  border-radius: 8px;
+  margin: 20px 0;
+}
+
+.total-section h3 {
+  color: #1649a0;
+  margin: 0;
+}
+
+.buttons {
+  display: flex;
+  gap: 15px;
+  margin-top: 20px;
+}
+
+.save-btn,
+.cancel-btn {
+  padding: 12px 25px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.save-btn {
+  background: #198754;
+  color: white;
+}
+
+.save-btn:disabled {
+  background: #999;
+  cursor: not-allowed;
+}
+
+.cancel-btn {
+  background: #6c757d;
+  color: white;
+}
+
+.error {
+  color: #dc3545;
+  margin-top: 15px;
+}
+
+@media (max-width: 650px) {
+  .product-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .remove-btn {
+    margin-bottom: 0;
+  }
+
+  .form-card {
+    padding: 20px;
+  }
+}

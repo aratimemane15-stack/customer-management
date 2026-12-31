@@ -13,12 +13,14 @@
         : 'Enter new customer information' }}
     </p>
 
-    <!-- Loading Message -->
+    <!-- Loading -->
+
     <div class="loading" *ngIf="loading">
       Please wait...
     </div>
 
     <!-- Customer Form -->
+
     <form
       *ngIf="!loading"
       (ngSubmit)="saveCustomer()"
@@ -80,12 +82,14 @@
 
       </div>
 
-      <!-- Error Message -->
+      <!-- Error -->
+
       <p class="error" *ngIf="errorMessage">
         {{ errorMessage }}
       </p>
 
       <!-- Buttons -->
+
       <div class="buttons">
 
         <button
@@ -93,7 +97,9 @@
           class="save-btn"
           [disabled]="loading || customerForm.invalid">
 
-          {{ isEditMode ? 'Update Customer' : 'Save Customer' }}
+          {{ isEditMode
+            ? 'Update Customer'
+            : 'Save Customer' }}
 
         </button>
 

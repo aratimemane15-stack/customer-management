@@ -1,0 +1,280 @@
+
+<div class="page-container">
+
+  <!-- Page Header -->
+
+  <div class="page-header">
+
+    <div>
+      <h1>Student Management</h1>
+      <p>Manage and monitor all student records.</p>
+    </div>
+
+    <button
+      type="button"
+      class="add-btn"
+      (click)="addStudent()">
+
+      <span>+</span> Add Student
+
+    </button>
+
+  </div>
+
+  <!-- Statistics -->
+
+  <div class="stats">
+
+    <div class="stat-card">
+
+      <span>Total Students</span>
+
+      <h2>{{ students().length }}</h2>
+
+    </div>
+
+    <div class="stat-card">
+
+      <span>Filtered Students</span>
+
+      <h2>{{ filteredStudents().length }}</h2>
+
+    </div>
+
+    <div class="stat-card">
+
+      <span>Current Page</span>
+
+      <h2>
+        {{ currentPage() }} / {{ totalPages() }}
+      </h2>
+
+    </div>
+
+  </div>
+
+  <!-- Student Table Card -->
+
+  <div class="table-card">
+
+    <div class="table-header">
+
+      <div>
+        <h2>Student Records</h2>
+
+        <p>View and manage student information.</p>
+      </div>
+
+      <div class="search-box">
+
+        <input
+          type="text"
+          placeholder="Search by ID, name, city, email..."
+          [value]="searchText()"
+          (input)="onSearch($event)"
+        />
+
+      </div>
+
+    </div>
+
+    <!-- Loading -->
+
+    @if (loading()) {
+
+      <div class="message">
+
+        <div class="loader"></div>
+
+        <p>Loading students...</p>
+
+      </div>
+
+    }
+
+    <!-- Error -->
+
+    @if (error()) {
+
+      <div class="error-message">
+
+        <p>{{ error() }}</p>
+
+        <button
+          type="button"
+          class="retry-btn"
+          (click)="loadStudents()">
+
+          Retry
+
+        </button>
+
+      </div>
+
+    }
+
+    <!-- Student Table -->
+
+    @if (!loading() && !error()) {
+
+      <div class="table-wrapper">
+
+        <table>
+
+          <thead>
+
+            <tr>
+              <th>ID</th>
+              <th>Student Name</th>
+              <th>Mobile Number</th>
+              <th>City</th>
+              <th>Email Address</th>
+              <th>Actions</th>
+            </tr>
+
+          </thead>
+
+          <tbody>
+
+            @for (
+              student of paginatedStudents();
+              track student.studentId
+            ) {
+
+              <tr>
+
+                <td>
+                  {{ student.studentId }}
+                </td>
+
+                <td class="student-name">
+                  {{ student.studentName || '-' }}
+                </td>
+
+                <td>
+                  {{ student.mobileNumber || '-' }}
+                </td>
+
+                <td>
+                  {{ student.city || '-' }}
+                </td>
+
+                <td>
+                  {{ student.emailAddress || '-' }}
+                </td>
+
+                <td>
+
+                  <div class="actions">
+
+                    <button
+                      type="button"
+                      class="edit-btn"
+                      [disabled]="deleting()"
+                      (click)="editStudent(student.studentId)">
+
+                      Edit
+
+                    </button>
+
+                    <button
+                      type="button"
+                      class="delete-btn"
+                      [disabled]="deleting()"
+                      (click)="delete(student.studentId)">
+
+                      {{ deleting() ? 'Please wait...' : 'Delete' }}
+
+                    </button>
+
+                  </div>
+
+                </td>
+
+              </tr>
+
+            } @empty {
+
+              <tr>
+
+                <td colspan="6" class="empty">
+
+                  <div class="empty-content">
+
+                    <h3>No Students Found</h3>
+
+                    <p>
+                      No student records match your search.
+                    </p>
+
+                  </div>
+
+                </td>
+
+              </tr>
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <!-- Pagination -->
+
+      <div class="pagination">
+
+        <div class="pagination-info">
+
+          Showing
+
+          <strong>{{ startRecord() }}</strong>
+
+          to
+
+          <strong>{{ endRecord() }}</strong>
+
+          of
+
+          <strong>{{ filteredStudents().length }}</strong>
+
+          students
+
+        </div>
+
+        <div class="pagination-controls">
+
+          <button
+            type="button"
+            [disabled]="currentPage() === 1"
+            (click)="previousPage()">
+
+            Previous
+
+          </button>
+
+          <span class="page-number">
+
+            {{ currentPage() }} / {{ totalPages() }}
+
+          </span>
+
+          <button
+            type="button"
+            [disabled]="currentPage() === totalPages()"
+            (click)="nextPage()">
+
+            Next
+
+          </button>
+
+        </div>
+
+      </div>
+
+    }
+
+  </div>
+
+</div>

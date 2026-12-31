@@ -1,0 +1,170 @@
+
+<div class="form-container">
+
+  <div class="form-card">
+
+    <h2>Create Invoice</h2>
+    <p class="subtitle">Enter invoice details</p>
+
+    <form (ngSubmit)="saveInvoice()" #invoiceForm="ngForm">
+
+      <!-- Customer -->
+
+      <div class="form-group">
+        <label>Select Customer</label>
+
+        <select
+          name="customerId"
+          [(ngModel)]="customerId"
+          required>
+
+          <option [ngValue]="0">Select Customer</option>
+
+          <option
+            *ngFor="let c of customers"
+            [ngValue]="c.customerId">
+
+            {{ c.customerName }}
+
+          </option>
+
+        </select>
+      </div>
+
+      <!-- Invoice Date -->
+
+      <div class="form-group">
+        <label>Invoice Date</label>
+
+        <input
+          type="date"
+          name="invoiceDate"
+          [(ngModel)]="invoiceDate"
+          required />
+      </div>
+
+      <!-- Products -->
+
+      <h3>Products</h3>
+
+      <div
+        class="product-row"
+        *ngFor="let item of invoiceItems; let i = index">
+
+        <div class="form-group">
+
+          <label>Product</label>
+
+          <select
+            [name]="'product' + i"
+            [(ngModel)]="item.productId"
+            (ngModelChange)="calculateTotal()"
+            required>
+
+            <option [ngValue]="0">Select Product</option>
+
+            <option
+              *ngFor="let p of products"
+              [ngValue]="p.productId">
+
+              {{ p.productName }} - ₹{{ p.rate }}
+
+            </option>
+
+          </select>
+
+        </div>
+
+        <div class="form-group">
+
+          <label>Quantity</label>
+
+          <input
+            type="number"
+            [name]="'quantity' + i"
+            [(ngModel)]="item.quantity"
+            (ngModelChange)="calculateTotal()"
+            min="1"
+            required />
+
+        </div>
+
+        <div class="form-group">
+
+          <label>Amount + GST</label>
+
+<input
+  type="text"
+  [value]="getProduct(item.productId)
+    ? (
+        getProduct(item.productId)!.rate *
+        item.quantity *
+        (1 + getProduct(item.productId)!.gst / 100)
+        | number:'1.2-2'
+      )
+    : 0"
+  readonly />
+
+        </div>
+
+        <button
+          type="button"
+          class="remove-btn"
+          (click)="removeProduct(i)">
+
+          Remove
+
+        </button>
+
+      </div>
+
+      <button
+        type="button"
+        class="add-product-btn"
+        (click)="addProduct()">
+
+        + Add Product
+
+      </button>
+
+      <!-- Total -->
+
+      <div class="total-section">
+
+        <h3>Total Amount: ₹{{ totalAmount | number:'1.2-2' }}</h3>
+
+      </div>
+
+      <p class="error" *ngIf="errorMessage">
+        {{ errorMessage }}
+      </p>
+
+      <!-- Buttons -->
+
+      <div class="buttons">
+
+        <button
+          type="submit"
+          class="save-btn"
+          [disabled]="loading || invoiceForm.invalid">
+
+          {{ loading ? 'Saving...' : 'Save Invoice' }}
+
+        </button>
+
+        <button
+          type="button"
+          class="cancel-btn"
+          (click)="cancel()">
+
+          Cancel
+
+        </button>
+
+      </div>
+
+    </form>
+
+  </div>
+
+</div>

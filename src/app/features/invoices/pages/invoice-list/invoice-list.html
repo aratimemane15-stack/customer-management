@@ -1,0 +1,93 @@
+
+<div class="dashboard">
+
+  <header class="header">
+    <h2>Invoice Management</h2>
+
+    <button class="logout-btn" (click)="logout()">
+      Logout
+    </button>
+  </header>
+
+  <div class="content">
+
+    <div class="title-section">
+
+      <div>
+        <h2>Invoice List</h2>
+        <p>Manage all your invoices</p>
+      </div>
+
+      <button class="add-btn" (click)="addInvoice()">
+        + Add Invoice
+      </button>
+
+    </div>
+
+    <p class="error" *ngIf="errorMessage">
+      {{ errorMessage }}
+    </p>
+
+    <div *ngIf="loading">
+      Loading invoices...
+    </div>
+
+    <div class="table-container" *ngIf="!loading">
+
+      <table>
+
+        <thead>
+          <tr>
+            <th>Invoice ID</th>
+            <th>Customer ID</th>
+            <th>Invoice Date</th>
+            <th>Total Amount</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr *ngFor="let invoice of invoices">
+
+            <td>{{ invoice.invoiceId }}</td>
+
+            <td>{{ invoice.customerId }}</td>
+
+            <td>
+              {{ invoice.invoiceDate | date:'dd-MM-yyyy' }}
+            </td>
+
+            <td>
+              ₹{{ invoice.totalAmount | number:'1.2-2' }}
+            </td>
+
+            <td class="actions">
+
+              <button
+                class="edit-btn"
+                (click)="viewInvoice(invoice.invoiceId)">
+                View
+              </button>
+
+            </td>
+
+          </tr>
+
+          <tr *ngIf="invoices.length === 0 && !errorMessage">
+
+            <td colspan="5">
+              No invoices found
+            </td>
+
+          </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </div>
+
+</div>

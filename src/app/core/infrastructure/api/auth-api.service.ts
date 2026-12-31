@@ -1,10 +1,9 @@
-
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
-import { Employee } from '../../domain/entities/employee.entity';
-import { AuthResponse } from '../../domain/entities/auth-response.entity';
+import { LoginRequestDto } from '../dto/auth/login-request.dto';
+import { LoginResponseDto } from '../dto/auth/login-response.dto';
 
 @Injectable({
   providedIn: 'root'
@@ -16,11 +15,12 @@ export class AuthApiService {
 
   constructor(private http: HttpClient) {}
 
-  login(employee: Employee): Observable<AuthResponse> {
-
-    return this.http.post<AuthResponse>(
+  login(
+    credentials: LoginRequestDto
+  ): Observable<LoginResponseDto> {
+    return this.http.post<LoginResponseDto>(
       this.apiUrl,
-      employee
+      credentials
     );
   }
 }

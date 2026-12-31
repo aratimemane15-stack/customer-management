@@ -1,0 +1,366 @@
+
+<div class="details-container">
+
+  <div class="details-card">
+
+    <!-- HEADER -->
+
+    <div class="header">
+
+      <div>
+        <h2>Invoice Details</h2>
+        <p>Complete invoice information</p>
+      </div>
+
+      <button
+        type="button"
+        class="back-btn"
+        (click)="goBack()">
+
+        Back to Invoices
+
+      </button>
+
+    </div>
+
+    <!-- LOADING -->
+
+    <div class="loading" *ngIf="loading">
+      Loading invoice details...
+    </div>
+
+    <!-- ERROR -->
+
+    <p class="error" *ngIf="errorMessage">
+      {{ errorMessage }}
+    </p>
+
+    <ng-container *ngIf="invoice && !loading">
+
+      <!-- INVOICE INFORMATION -->
+
+      <div class="section">
+
+        <h3>Invoice Information</h3>
+
+        <div class="info-grid">
+
+          <div>
+            <label>Invoice ID</label>
+            <p>{{ invoice.invoiceId }}</p>
+          </div>
+
+          <div>
+            <label>Invoice Date</label>
+            <p>{{ invoice.invoiceDate | date:'dd-MM-yyyy' }}</p>
+          </div>
+
+          <div>
+            <label>Customer ID</label>
+            <p>{{ invoice.customer.customerId }}</p>
+          </div>
+
+          <div>
+            <label>Total Amount</label>
+            <p class="amount">
+              ₹{{ invoice.totalAmount | number:'1.2-2' }}
+            </p>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- CUSTOMER INFORMATION -->
+
+      <div class="section">
+
+        <h3>Customer Information</h3>
+
+        <div class="info-grid">
+
+          <div>
+            <label>Customer Name</label>
+            <p>{{ invoice.customer.customerName }}</p>
+          </div>
+
+          <div>
+            <label>Email Address</label>
+            <p>{{ invoice.customer.emailAddress }}</p>
+          </div>
+
+          <div>
+            <label>Mobile Number</label>
+            <p>{{ invoice.customer.mobileNumber }}</p>
+          </div>
+
+          <div>
+            <label>City</label>
+            <p>{{ invoice.customer.city }}</p>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- PRODUCT DETAILS -->
+
+      <div class="section">
+
+        <h3>Product Details</h3>
+
+        <div class="table-container">
+
+          <table>
+
+            <thead>
+              <tr>
+                <th>Product ID</th>
+                <th>Product Name</th>
+                <th>Rate</th>
+                <th>GST (%)</th>
+                <th>Quantity</th>
+                <th>Amount</th>
+                <th>GST Amount</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+
+            <tbody>
+
+              <tr *ngFor="let item of invoice.products">
+
+                <td>{{ item.productId }}</td>
+
+                <td>{{ item.productName }}</td>
+
+                <td>
+                  ₹{{ item.rate | number:'1.2-2' }}
+                </td>
+
+                <td>{{ item.gst }}%</td>
+
+                <td>{{ item.quantity }}</td>
+
+                <td>
+                  ₹{{ item.amount | number:'1.2-2' }}
+                </td>
+
+                <td>
+                  ₹{{ item.gstAmount | number:'1.2-2' }}
+                </td>
+
+                <td>
+                  ₹{{ item.total | number:'1.2-2' }}
+                </td>
+
+              </tr>
+
+              <tr *ngIf="invoice.products.length === 0">
+                <td colspan="8">No products found</td>
+              </tr>
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+      </div>
+
+      <!-- PAYMENT SUMMARY -->
+
+      <div class="section">
+
+        <h3>Payment Summary</h3>
+
+        <div class="info-grid">
+
+          <div>
+            <label>Invoice Total</label>
+            <p class="amount">
+              ₹{{ invoice.totalAmount | number:'1.2-2' }}
+            </p>
+          </div>
+
+          <div>
+            <label>Total Paid</label>
+            <p>
+              ₹{{ invoice.paidAmount | number:'1.2-2' }}
+            </p>
+          </div>
+
+          <div>
+            <label>Remaining Balance</label>
+            <p class="amount">
+              ₹{{ invoice.remainingAmount | number:'1.2-2' }}
+            </p>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- ADD PAYMENT -->
+
+      <div class="section">
+
+        <h3>Add Payment</h3>
+
+        <form
+          (ngSubmit)="savePayment()"
+          #paymentForm="ngForm">
+
+          <div class="info-grid">
+
+            <div>
+              <label>Payment Date</label>
+
+              <input
+                type="date"
+                [(ngModel)]="paymentDate"
+                name="paymentDate"
+                required
+              />
+
+            </div>
+
+            <div>
+              <label>Payment Amount</label>
+
+              <input
+                type="number"
+                [(ngModel)]="paymentAmount"
+                name="paymentAmount"
+                min="0.01"
+                [max]="invoice.remainingAmount"
+                step="0.01"
+                placeholder="Enter payment amount"
+                required
+              />
+
+              <small>
+                Remaining:
+                ₹{{ invoice.remainingAmount | number:'1.2-2' }}
+              </small>
+
+            </div>
+
+            <div>
+              <label>Payment Mode</label>
+
+              <select
+                [(ngModel)]="paymentMode"
+                name="paymentMode"
+                required>
+
+                <option value="">Select Payment Mode</option>
+                <option value="Cash">Cash</option>
+                <option value="UPI">UPI</option>
+                <option value="Card">Card</option>
+                <option value="Bank Transfer">Bank Transfer</option>
+
+              </select>
+
+            </div>
+
+            <div>
+              <label>Description</label>
+
+              <input
+                type="text"
+                [(ngModel)]="paymentDescription"
+                name="description"
+                placeholder="Enter description"
+              />
+
+            </div>
+
+          </div>
+
+          <p class="error" *ngIf="paymentError">
+            {{ paymentError }}
+          </p>
+
+          <p class="success" *ngIf="paymentSuccess">
+            {{ paymentSuccess }}
+          </p>
+
+          <button
+            type="submit"
+            class="save-btn"
+            [disabled]="
+              savingPayment ||
+              paymentForm.invalid ||
+              invoice.remainingAmount <= 0
+            ">
+
+            {{ savingPayment ? 'Saving...' : 'Save Payment' }}
+
+          </button>
+
+          <p *ngIf="invoice.remainingAmount <= 0">
+            This invoice is fully paid.
+          </p>
+
+        </form>
+
+      </div>
+
+      <!-- PAYMENT HISTORY -->
+
+      <div class="section">
+
+        <h3>Payment Information</h3>
+
+        <div class="table-container">
+
+          <table>
+
+            <thead>
+              <tr>
+                <th>Payment ID</th>
+                <th>Payment Date</th>
+                <th>Payment Amount</th>
+                <th>Payment Mode</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+
+            <tbody>
+
+              <tr *ngFor="let p of invoice.payments">
+
+                <td>{{ p.paymentId }}</td>
+
+                <td>
+                  {{ p.paymentDate | date:'dd-MM-yyyy' }}
+                </td>
+
+                <td>
+                  ₹{{ p.paymentAmount | number:'1.2-2' }}
+                </td>
+
+                <td>{{ p.paymentMode }}</td>
+
+                <td>{{ p.description || '-' }}</td>
+
+              </tr>
+
+              <tr *ngIf="invoice.payments.length === 0">
+                <td colspan="5">No payments found</td>
+              </tr>
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+      </div>
+
+    </ng-container>
+
+  </div>
+
+</div>

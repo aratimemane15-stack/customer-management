@@ -3,35 +3,57 @@
 
   <header class="header">
     <h2>Customer Management</h2>
-    <button class="logout-btn" (click)="logout()">Logout</button>
+
+    <button
+      class="logout-btn"
+      (click)="logout()">
+      Logout
+    </button>
   </header>
 
   <div class="content">
 
     <div class="title-section">
+
       <div>
         <h2>Customer List</h2>
         <p>Manage all your customers</p>
       </div>
 
-      <button class="add-btn" (click)="addCustomer()">
+      <button
+        class="add-btn"
+        (click)="addCustomer()">
         + Add Customer
       </button>
+
     </div>
+
+    <!-- Success Message -->
 
     <p class="success" *ngIf="successMessage">
       {{ successMessage }}
     </p>
 
+    <!-- Error Message -->
+
     <p class="error" *ngIf="errorMessage">
       {{ errorMessage }}
     </p>
 
-    <div *ngIf="loading">Loading customers...</div>
+    <!-- Loading -->
 
-    <div class="table-container" *ngIf="!loading">
+    <div *ngIf="loading">
+      Loading customers...
+    </div>
+
+    <!-- Customer Table -->
+
+    <div
+      class="table-container"
+      *ngIf="!loading">
 
       <table>
+
         <thead>
           <tr>
             <th>ID</th>
@@ -44,25 +66,30 @@
         </thead>
 
         <tbody>
-          <tr *ngFor="let c of customers">
 
-            <td>{{ c.customerId }}</td>
-            <td>{{ c.customerName }}</td>
-            <td>{{ c.emailAddress }}</td>
-            <td>{{ c.mobileNumber }}</td>
-            <td>{{ c.city }}</td>
+          <tr *ngFor="let customer of customers">
+
+            <td>{{ customer.customerId }}</td>
+
+            <td>{{ customer.customerName }}</td>
+
+            <td>{{ customer.emailAddress }}</td>
+
+            <td>{{ customer.mobileNumber }}</td>
+
+            <td>{{ customer.city }}</td>
 
             <td class="actions">
 
               <button
                 class="edit-btn"
-                (click)="editCustomer(c.customerId)">
+                (click)="editCustomer(customer.customerId)">
                 Edit
               </button>
 
               <button
                 class="delete-btn"
-                (click)="deleteCustomer(c.customerId)">
+                (click)="deleteCustomer(customer.customerId)">
                 Delete
               </button>
 
@@ -71,13 +98,17 @@
           </tr>
 
           <tr *ngIf="customers.length === 0">
-            <td colspan="6">No customers found</td>
+            <td colspan="6">
+              No customers found.
+            </td>
           </tr>
 
         </tbody>
+
       </table>
 
     </div>
 
   </div>
+
 </div>

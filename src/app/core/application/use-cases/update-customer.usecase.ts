@@ -1,9 +1,8 @@
-
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
-import { Customer } from '../../domain/entities/customer.entity';
 import { CustomerRepository } from '../../domain/repositories/customer.repository';
+import { UpdateCustomerInputDto } from '../dto/customer/update-customer-input.dto';
 
 @Injectable({
   providedIn: 'root'
@@ -15,10 +14,13 @@ export class UpdateCustomerUseCase {
   ) {}
 
   execute(
-    id: number,
-    customer: Customer
+    input: UpdateCustomerInputDto
   ): Observable<unknown> {
+    const { customerId, ...customerData } = input;
 
-    return this.customerRepository.update(id, customer);
+    return this.customerRepository.update(
+      customerId,
+      customerData
+    );
   }
 }

@@ -1,4 +1,3 @@
-
 import {
   Component,
   OnInit,
@@ -8,11 +7,14 @@ import {
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 
-import { Customer } from '../../../../core/domain/entities/customer.entity';
+import { GetCustomersUseCase } from
+  '../../../../core/application/use-cases/get-customers.usecase';
 
-import { GetCustomersUseCase } from '../../../../core/application/use-cases/get-customers.usecase';
+import { DeleteCustomerUseCase } from
+  '../../../../core/application/use-cases/delete-customer.usecase';
 
-import { DeleteCustomerUseCase } from '../../../../core/application/use-cases/delete-customer.usecase';
+import { CustomerViewModel } from
+  '../../models/customer-view.model';
 
 @Component({
   selector: 'app-customer-list',
@@ -23,7 +25,8 @@ import { DeleteCustomerUseCase } from '../../../../core/application/use-cases/de
 })
 export class CustomerList implements OnInit {
 
-  customers: Customer[] = [];
+  customers: CustomerViewModel[] = [];
+
   loading = false;
   errorMessage = '';
   successMessage = '';
@@ -39,6 +42,8 @@ export class CustomerList implements OnInit {
     this.loadCustomers();
   }
 
+  // GET ALL CUSTOMERS
+
   loadCustomers(): void {
 
     this.loading = true;
@@ -48,46 +53,43 @@ export class CustomerList implements OnInit {
 
       next: (response) => {
 
-        console.log('API Response:', response);
-
-        this.customers = [...response];
+        this.customers = response.map(customer => ({
+          customerId: customer.customerId,
+          customerName: customer.customerName,
+          emailAddress: customer.emailAddress,
+          mobileNumber: customer.mobileNumber,
+          city: customer.city
+        }));
 
         this.loading = false;
-
-        console.log('Total:', this.customers.length);
-
         this.cdr.detectChanges();
-
       },
 
       error: (error) => {
 
-        console.error('API Error:', error);
+        console.error('Get Customers Error:', error);
+
+        this.errorMessage = 'Unable to load customers.';
 
         this.loading = false;
-        this.errorMessage = error.message;
-
         this.cdr.detectChanges();
-
-      },
-
-      complete: () => {
-
-        console.log('Customer API Completed');
-
       }
-
     });
-
   }
+
+  // ADD CUSTOMER
 
   addCustomer(): void {
     this.router.navigate(['/customers/add']);
   }
 
+  // EDIT CUSTOMER
+
   editCustomer(id: number): void {
     this.router.navigate(['/customers/edit', id]);
   }
+
+  // DELETE CUSTOMER
 
   deleteCustomer(id: number): void {
 
@@ -103,18 +105,16 @@ export class CustomerList implements OnInit {
       },
 
       error: (error) => {
-        console.error('Delete API Error:', error);
+        console.error('Delete Customer Error:', error);
         this.errorMessage = 'Unable to delete customer.';
+        this.cdr.detectChanges();
       }
-
     });
-
   }
+
+  // LOGOUT
 
   logout(): void {
-    localStorage.removeItem('access_token');
-    localStorage.removeItem('token_expiry');
     this.router.navigate(['/login']);
   }
-
 }
