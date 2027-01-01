@@ -1,5 +1,6 @@
 
 export interface InvoiceDetailsModel {
+
   invoiceId: number;
   invoiceDate: string;
   totalAmount: number;
@@ -34,4 +35,5 @@ export interface InvoiceDetailsModel {
 
   paidAmount: number;
   remainingAmount: number;
+
 }

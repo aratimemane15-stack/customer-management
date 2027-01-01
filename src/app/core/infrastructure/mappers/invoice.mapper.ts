@@ -14,8 +14,6 @@ import { CreateInvoiceRequestDto } from '../dto/invoice/create-invoice-request.d
 
 export class InvoiceMapper {
 
-  // INVOICE LIST / BASIC DETAILS
-
   static toDomain(dto: InvoiceResponseDto): Invoice {
     return {
       invoiceId: dto.invoiceId,
@@ -25,69 +23,64 @@ export class InvoiceMapper {
     };
   }
 
-  static toDomainList(
-    dtos: InvoiceResponseDto[]
-  ): Invoice[] {
-    return dtos.map(dto => this.toDomain(dto));
+  static toDomainList(dtos: InvoiceResponseDto[]): Invoice[] {
+    return (dtos ?? []).map(dto => this.toDomain(dto));
   }
 
-  // INVOICE DETAILS
+  static detailsToDomain(dto: any): InvoiceDetails {
 
-  static detailsToDomain(
-    dto: InvoiceDetailsResponseDto
-  ): InvoiceDetails {
+    if (!dto) {
+      throw new Error('Invoice details response is empty');
+    }
+
+    const rawPayments = dto.payments ?? dto.tblInvoicePayments ?? [];
+    const rawProducts = dto.products ?? dto.tblInvoiceProducts ?? [];
 
     return {
       invoiceId: dto.invoiceId,
       invoiceDate: dto.invoiceDate,
       customerId: dto.customerId,
-      totalAmount: dto.totalAmount,
+      totalAmount: Number(dto.totalAmount ?? 0),
 
       customer: {
-        customerId: dto.customer.customerId,
-        customerName: dto.customer.customerName,
-        emailAddress: dto.customer.emailAddress,
-        mobileNumber: dto.customer.mobileNumber,
-        city: dto.customer.city
+        customerId: dto.customer?.customerId ?? dto.customerId ?? 0,
+        customerName: dto.customer?.customerName ?? '',
+        emailAddress: dto.customer?.emailAddress ?? '',
+        mobileNumber: dto.customer?.mobileNumber ?? '',
+        city: dto.customer?.city ?? ''
       },
 
-      payments: dto.tblInvoicePayments.map(payment => ({
+      payments: rawPayments.map((payment: any) => ({
         paymentId: payment.paymentId,
-        invoiceId: payment.invoiceId,
+        invoiceId: payment.invoiceId ?? dto.invoiceId,
         paymentDate: payment.paymentDate,
-        paymentAmount: payment.paymentAmount,
-        paymentMode: payment.paymentMode,
-        description: payment.description
+        paymentAmount: Number(payment.paymentAmount ?? 0),
+        paymentMode: payment.paymentMode ?? '',
+        description: payment.description ?? ''
       })),
 
-      products: dto.tblInvoiceProducts.map(item => ({
+      products: rawProducts.map((item: any) => ({
         invoiceProductId: item.invoiceProductId,
-        invoiceId: item.invoiceId,
-        productId: item.productId,
-        quantity: item.quantity,
+        invoiceId: item.invoiceId ?? dto.invoiceId,
+        productId: item.productId ?? item.product?.productId ?? 0,
+        quantity: Number(item.quantity ?? 0),
 
         product: {
-          productId: item.product.productId,
-          productName: item.product.productName,
-          rate: item.product.rate,
-          gst: item.product.gst,
-          stockQuantity: item.product.stockQuantity
+          productId: item.product?.productId ?? item.productId ?? 0,
+          productName: item.product?.productName ?? '',
+          rate: Number(item.product?.rate ?? 0),
+          gst: Number(item.product?.gst ?? 0),
+          stockQuantity: Number(item.product?.stockQuantity ?? 0)
         }
       }))
     };
   }
 
-  // CREATE INVOICE
-
-  static toCreateDto(
-    invoice: CreateInvoice
-  ): CreateInvoiceRequestDto {
-
+  static toCreateDto(invoice: CreateInvoice): CreateInvoiceRequestDto {
     return {
       customerId: invoice.customerId,
       invoiceDate: invoice.invoiceDate,
       totalAmount: invoice.totalAmount,
-
       products: invoice.products.map(product => ({
         productId: product.productId,
         quantity: product.quantity

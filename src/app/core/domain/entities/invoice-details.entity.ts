@@ -1,5 +1,6 @@
 
 export interface InvoiceDetails {
+
   invoiceId: number;
   invoiceDate: string;
   customerId: number;
@@ -27,6 +28,7 @@ export interface InvoiceDetails {
     invoiceId: number;
     productId: number;
     quantity: number;
+
     product: {
       productId: number;
       productName: string;
@@ -34,5 +36,7 @@ export interface InvoiceDetails {
       gst: number;
       stockQuantity: number;
     };
+
   }[];
+
 }

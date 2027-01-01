@@ -1,7 +1,9 @@
-import { Injectable } from '@angular/core';
+
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { InvoiceDetails } from '../../domain/entities/invoice-details.entity';
+
 import { InvoiceRepository } from '../../domain/repositories/invoice.repository';
 
 @Injectable({
@@ -9,11 +11,12 @@ import { InvoiceRepository } from '../../domain/repositories/invoice.repository'
 })
 export class GetInvoiceDetailsUseCase {
 
-  constructor(
-    private invoiceRepository: InvoiceRepository
-  ) {}
+  private readonly invoiceRepository = inject(InvoiceRepository);
 
   execute(id: number): Observable<InvoiceDetails> {
+
     return this.invoiceRepository.getDetailsById(id);
+
   }
+
 }

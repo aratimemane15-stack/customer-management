@@ -1,9 +1,27 @@
 
-import { Component, OnInit } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  OnDestroy,
+  ChangeDetectorRef
+} from '@angular/core';
+
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
-import { ActivatedRoute, Router } from '@angular/router';
+import {
+  ActivatedRoute,
+  Router
+} from '@angular/router';
+
+import {
+  Subject,
+  of,
+  switchMap,
+  catchError,
+  finalize,
+  takeUntil
+} from 'rxjs';
 
 import { InvoiceDetails } from '../../../../core/domain/entities/invoice-details.entity';
 
@@ -22,7 +40,7 @@ import { CreatePayment } from '../../../../core/domain/entities/payment.entity';
   templateUrl: './invoice-details.html',
   styleUrl: './invoice-details.css'
 })
-export class InvoiceDetailsComponent implements OnInit {
+export class InvoiceDetailsComponent implements OnInit, OnDestroy {
 
   invoice: InvoiceDetailsModel | null = null;
 
@@ -34,88 +52,142 @@ export class InvoiceDetailsComponent implements OnInit {
   paymentSuccess = '';
 
   paymentDate = new Date().toISOString().substring(0, 10);
+
   paymentAmount: number | null = null;
   paymentMode = '';
   paymentDescription = '';
 
   private invoiceId = 0;
 
+  private readonly destroy$ = new Subject<void>();
+
   constructor(
-    private getInvoiceDetailsUseCase: GetInvoiceDetailsUseCase,
-    private paymentApi: PaymentApiService,
-    private route: ActivatedRoute,
-    private router: Router
+    private readonly getInvoiceDetailsUseCase: GetInvoiceDetailsUseCase,
+    private readonly paymentApi: PaymentApiService,
+    private readonly route: ActivatedRoute,
+    private readonly router: Router,
+    private readonly cdr: ChangeDetectorRef
   ) {}
+
+  // INITIALIZE
 
   ngOnInit(): void {
 
-    this.invoiceId = Number(
-      this.route.snapshot.paramMap.get('id')
-    );
+    this.route.paramMap.pipe(
 
-    if (!this.invoiceId || isNaN(this.invoiceId)) {
-      this.errorMessage = 'Invalid Invoice ID';
-      return;
-    }
+      takeUntil(this.destroy$),
 
-    this.loadInvoiceDetails(this.invoiceId);
+      switchMap(params => {
 
-  }
+        const id = Number(params.get('id'));
 
-  // GET INVOICE DETAILS
+        this.invoice = null;
+        this.errorMessage = '';
+        this.paymentError = '';
+        this.paymentSuccess = '';
 
-  loadInvoiceDetails(id: number): void {
+        if (!Number.isInteger(id) || id <= 0) {
 
-    this.loading = true;
-    this.errorMessage = '';
+          this.loading = false;
+          this.errorMessage = 'Invalid Invoice ID';
 
-    this.getInvoiceDetailsUseCase.execute(id).subscribe({
+          return of(null);
+        }
 
-      next: (response) => {
+        this.invoiceId = id;
+        this.loading = true;
+
+        this.cdr.detectChanges();
+
+        return this.getInvoiceDetailsUseCase.execute(id).pipe(
+
+          catchError(error => {
+
+            console.error('Invoice Details API Error:', error);
+
+            this.errorMessage =
+              'Unable to load invoice details. Status: ' +
+              (error.status ?? 'Unknown');
+
+            return of(null);
+
+          }),
+
+          finalize(() => {
+
+            this.loading = false;
+            this.cdr.detectChanges();
+
+          })
+
+        );
+
+      })
+
+    ).subscribe(response => {
+
+      if (!response) {
+
+        this.invoice = null;
+        this.cdr.detectChanges();
+
+        return;
+      }
+
+      try {
+
+        console.log('Invoice Response:', response);
 
         this.invoice = this.toModel(response);
 
-        this.loading = false;
+        console.log('Mapped Invoice:', this.invoice);
 
-      },
+      } catch (error) {
 
-      error: (error) => {
+        console.error('Invoice Mapping Error:', error);
 
-        console.error('Invoice Details Error:', error);
-
-        this.loading = false;
+        this.invoice = null;
 
         this.errorMessage =
-          'Unable to load invoice details. Status: ' +
-          (error.status ?? 'Unknown');
+          'Unable to process invoice details.';
 
       }
+
+      this.cdr.detectChanges();
 
     });
 
   }
 
-  // DOMAIN ENTITY TO UI MODEL
+  // MAP API RESPONSE TO UI MODEL
 
-  private toModel(
-    invoice: InvoiceDetails
-  ): InvoiceDetailsModel {
+  private toModel(invoice: InvoiceDetails): InvoiceDetailsModel {
 
-    const products = invoice.products.map(item => {
+    const products = (invoice.products ?? []).map(item => {
 
-      const amount = item.product.rate * item.quantity;
+      const rate = Number(item.product?.rate ?? 0);
 
-      const gstAmount =
-        amount * item.product.gst / 100;
+      const gst = Number(item.product?.gst ?? 0);
+
+      const quantity = Number(item.quantity ?? 0);
+
+      const amount = rate * quantity;
+
+      const gstAmount = amount * gst / 100;
 
       return {
 
         invoiceProductId: item.invoiceProductId,
+
         productId: item.productId,
-        productName: item.product.productName,
-        quantity: item.quantity,
-        rate: item.product.rate,
-        gst: item.product.gst,
+
+        productName: item.product?.productName ?? '',
+
+        quantity,
+
+        rate,
+
+        gst,
 
         amount: Number(amount.toFixed(2)),
 
@@ -129,44 +201,66 @@ export class InvoiceDetailsComponent implements OnInit {
 
     });
 
-    const payments = invoice.payments.map(payment => ({
+    const payments = (invoice.payments ?? []).map(payment => ({
+
       paymentId: payment.paymentId,
+
       paymentDate: payment.paymentDate,
-      paymentAmount: payment.paymentAmount,
-      paymentMode: payment.paymentMode,
-      description: payment.description
+
+      paymentAmount: Number(payment.paymentAmount ?? 0),
+
+      paymentMode: payment.paymentMode ?? '',
+
+      description: payment.description ?? ''
+
     }));
 
     const paidAmount = payments.reduce(
+
       (sum, payment) =>
-        sum + Number(payment.paymentAmount || 0),
+        sum + payment.paymentAmount,
+
       0
+
     );
+
+    const totalAmount = Number(invoice.totalAmount ?? 0);
 
     return {
 
       invoiceId: invoice.invoiceId,
+
       invoiceDate: invoice.invoiceDate,
-      totalAmount: invoice.totalAmount,
+
+      totalAmount,
 
       customer: {
-        customerId: invoice.customer.customerId,
-        customerName: invoice.customer.customerName,
-        emailAddress: invoice.customer.emailAddress,
-        mobileNumber: invoice.customer.mobileNumber,
-        city: invoice.customer.city
+
+        customerId: invoice.customer?.customerId ?? invoice.customerId,
+
+        customerName: invoice.customer?.customerName ?? '',
+
+        emailAddress: invoice.customer?.emailAddress ?? '',
+
+        mobileNumber: invoice.customer?.mobileNumber ?? '',
+
+        city: invoice.customer?.city ?? ''
+
       },
 
       products,
+
       payments,
 
       paidAmount: Number(paidAmount.toFixed(2)),
 
       remainingAmount: Number(
+
         Math.max(
           0,
-          invoice.totalAmount - paidAmount
+          totalAmount - paidAmount
         ).toFixed(2)
+
       )
 
     };
@@ -198,11 +292,13 @@ export class InvoiceDetailsComponent implements OnInit {
     this.paymentError = '';
     this.paymentSuccess = '';
 
+    const amount = Number(this.paymentAmount);
+
     if (
       !this.paymentDate ||
       this.paymentAmount === null ||
-      !Number.isFinite(Number(this.paymentAmount)) ||
-      this.paymentAmount <= 0 ||
+      !Number.isFinite(amount) ||
+      amount <= 0 ||
       !this.paymentMode
     ) {
 
@@ -210,14 +306,16 @@ export class InvoiceDetailsComponent implements OnInit {
         'Please enter valid payment details';
 
       return;
+
     }
 
-    if (this.paymentAmount > this.remainingAmount) {
+    if (amount > this.remainingAmount) {
 
       this.paymentError =
         'Payment amount cannot exceed remaining balance';
 
       return;
+
     }
 
     const payment: CreatePayment = {
@@ -228,7 +326,7 @@ export class InvoiceDetailsComponent implements OnInit {
         `${this.paymentDate}T00:00:00`
       ).toISOString(),
 
-      paymentAmount: Number(this.paymentAmount),
+      paymentAmount: amount,
 
       paymentMode: this.paymentMode,
 
@@ -238,28 +336,38 @@ export class InvoiceDetailsComponent implements OnInit {
 
     this.savingPayment = true;
 
-    this.paymentApi.create(payment).subscribe({
+    this.paymentApi.create(payment).pipe(
 
-      next: () => {
+      takeUntil(this.destroy$),
+
+      finalize(() => {
 
         this.savingPayment = false;
+
+        this.cdr.detectChanges();
+
+      })
+
+    ).subscribe({
+
+      next: () => {
 
         this.paymentSuccess =
           'Payment saved successfully!';
 
         this.paymentAmount = null;
+
         this.paymentMode = '';
+
         this.paymentDescription = '';
 
-        this.loadInvoiceDetails(this.invoiceId);
+        this.loadAfterPayment();
 
       },
 
-      error: (error) => {
+      error: error => {
 
         console.error('Payment Save Error:', error);
-
-        this.savingPayment = false;
 
         this.paymentError =
           'Unable to save payment. Status: ' +
@@ -271,11 +379,60 @@ export class InvoiceDetailsComponent implements OnInit {
 
   }
 
-  // BACK
+  // REFRESH INVOICE AFTER PAYMENT
+
+  private loadAfterPayment(): void {
+
+    this.loading = true;
+
+    this.getInvoiceDetailsUseCase.execute(this.invoiceId).pipe(
+
+      takeUntil(this.destroy$),
+
+      finalize(() => {
+
+        this.loading = false;
+
+        this.cdr.detectChanges();
+
+      })
+
+    ).subscribe({
+
+      next: response => {
+
+        this.invoice = this.toModel(response);
+
+      },
+
+      error: error => {
+
+        console.error('Invoice Refresh Error:', error);
+
+        this.errorMessage =
+          'Unable to refresh invoice details.';
+
+      }
+
+    });
+
+  }
+
+  // BACK TO INVOICE LIST
 
   goBack(): void {
 
     this.router.navigate(['/invoices']);
+
+  }
+
+  // DESTROY
+
+  ngOnDestroy(): void {
+
+    this.destroy$.next();
+
+    this.destroy$.complete();
 
   }
 

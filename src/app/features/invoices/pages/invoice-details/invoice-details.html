@@ -4,7 +4,6 @@
   <div class="details-card">
 
     <!-- HEADER -->
-
     <div class="header">
 
       <div>
@@ -16,29 +15,25 @@
         type="button"
         class="back-btn"
         (click)="goBack()">
-
         Back to Invoices
-
       </button>
 
     </div>
 
     <!-- LOADING -->
-
     <div class="loading" *ngIf="loading">
       Loading invoice details...
     </div>
 
     <!-- ERROR -->
-
-    <p class="error" *ngIf="errorMessage">
+    <div class="error" *ngIf="errorMessage">
       {{ errorMessage }}
-    </p>
+    </div>
 
+    <!-- INVOICE DETAILS -->
     <ng-container *ngIf="invoice && !loading">
 
       <!-- INVOICE INFORMATION -->
-
       <div class="section">
 
         <h3>Invoice Information</h3>
@@ -72,7 +67,6 @@
       </div>
 
       <!-- CUSTOMER INFORMATION -->
-
       <div class="section">
 
         <h3>Customer Information</h3>
@@ -81,22 +75,22 @@
 
           <div>
             <label>Customer Name</label>
-            <p>{{ invoice.customer.customerName }}</p>
+            <p>{{ invoice.customer.customerName || '-' }}</p>
           </div>
 
           <div>
             <label>Email Address</label>
-            <p>{{ invoice.customer.emailAddress }}</p>
+            <p>{{ invoice.customer.emailAddress || '-' }}</p>
           </div>
 
           <div>
             <label>Mobile Number</label>
-            <p>{{ invoice.customer.mobileNumber }}</p>
+            <p>{{ invoice.customer.mobileNumber || '-' }}</p>
           </div>
 
           <div>
             <label>City</label>
-            <p>{{ invoice.customer.city }}</p>
+            <p>{{ invoice.customer.city || '-' }}</p>
           </div>
 
         </div>
@@ -104,7 +98,6 @@
       </div>
 
       <!-- PRODUCT DETAILS -->
-
       <div class="section">
 
         <h3>Product Details</h3>
@@ -157,7 +150,11 @@
               </tr>
 
               <tr *ngIf="invoice.products.length === 0">
-                <td colspan="8">No products found</td>
+
+                <td colspan="8" class="empty">
+                  No products found.
+                </td>
+
               </tr>
 
             </tbody>
@@ -169,7 +166,6 @@
       </div>
 
       <!-- PAYMENT SUMMARY -->
-
       <div class="section">
 
         <h3>Payment Summary</h3>
@@ -185,7 +181,7 @@
 
           <div>
             <label>Total Paid</label>
-            <p>
+            <p class="paid-amount">
               ₹{{ invoice.paidAmount | number:'1.2-2' }}
             </p>
           </div>
@@ -202,7 +198,6 @@
       </div>
 
       <!-- ADD PAYMENT -->
-
       <div class="section">
 
         <h3>Add Payment</h3>
@@ -213,7 +208,9 @@
 
           <div class="info-grid">
 
+            <!-- PAYMENT DATE -->
             <div>
+
               <label>Payment Date</label>
 
               <input
@@ -225,7 +222,9 @@
 
             </div>
 
+            <!-- PAYMENT AMOUNT -->
             <div>
+
               <label>Payment Amount</label>
 
               <input
@@ -246,7 +245,9 @@
 
             </div>
 
+            <!-- PAYMENT MODE -->
             <div>
+
               <label>Payment Mode</label>
 
               <select
@@ -254,17 +255,27 @@
                 name="paymentMode"
                 required>
 
-                <option value="">Select Payment Mode</option>
+                <option value="">
+                  Select Payment Mode
+                </option>
+
                 <option value="Cash">Cash</option>
+
                 <option value="UPI">UPI</option>
+
                 <option value="Card">Card</option>
-                <option value="Bank Transfer">Bank Transfer</option>
+
+                <option value="Bank Transfer">
+                  Bank Transfer
+                </option>
 
               </select>
 
             </div>
 
+            <!-- DESCRIPTION -->
             <div>
+
               <label>Description</label>
 
               <input
@@ -278,14 +289,17 @@
 
           </div>
 
+          <!-- PAYMENT ERROR -->
           <p class="error" *ngIf="paymentError">
             {{ paymentError }}
           </p>
 
+          <!-- PAYMENT SUCCESS -->
           <p class="success" *ngIf="paymentSuccess">
             {{ paymentSuccess }}
           </p>
 
+          <!-- SAVE BUTTON -->
           <button
             type="submit"
             class="save-btn"
@@ -299,8 +313,12 @@
 
           </button>
 
-          <p *ngIf="invoice.remainingAmount <= 0">
+          <p
+            class="fully-paid"
+            *ngIf="invoice.remainingAmount <= 0">
+
             This invoice is fully paid.
+
           </p>
 
         </form>
@@ -308,7 +326,6 @@
       </div>
 
       <!-- PAYMENT HISTORY -->
-
       <div class="section">
 
         <h3>Payment Information</h3>
@@ -318,6 +335,7 @@
           <table>
 
             <thead>
+
               <tr>
                 <th>Payment ID</th>
                 <th>Payment Date</th>
@@ -325,30 +343,37 @@
                 <th>Payment Mode</th>
                 <th>Description</th>
               </tr>
+
             </thead>
 
             <tbody>
 
-              <tr *ngFor="let p of invoice.payments">
+              <tr *ngFor="let payment of invoice.payments">
 
-                <td>{{ p.paymentId }}</td>
+                <td>{{ payment.paymentId }}</td>
 
                 <td>
-                  {{ p.paymentDate | date:'dd-MM-yyyy' }}
+                  {{ payment.paymentDate | date:'dd-MM-yyyy' }}
                 </td>
 
                 <td>
-                  ₹{{ p.paymentAmount | number:'1.2-2' }}
+                  ₹{{ payment.paymentAmount | number:'1.2-2' }}
                 </td>
 
-                <td>{{ p.paymentMode }}</td>
+                <td>{{ payment.paymentMode }}</td>
 
-                <td>{{ p.description || '-' }}</td>
+                <td>
+                  {{ payment.description || '-' }}
+                </td>
 
               </tr>
 
               <tr *ngIf="invoice.payments.length === 0">
-                <td colspan="5">No payments found</td>
+
+                <td colspan="5" class="empty">
+                  No payments found.
+                </td>
+
               </tr>
 
             </tbody>
