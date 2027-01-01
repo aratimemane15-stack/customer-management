@@ -1,13 +1,18 @@
-
 import { Injectable, inject } from '@angular/core';
-import { StudentInput } from '../../../domain/repositories/student.repository';
-import { StudentRepositoryImpl } from '../../../infrastructure/repositories/student.repository.impl';
+
+import { UpdateStudentInputDto }
+from '../../dto/student/update-student-input.dto';
+
+import { StudentRepository }
+from '../../../domain/repositories/student.repository';
 
 @Injectable({ providedIn: 'root' })
 export class UpdateStudentUseCase {
-  private readonly repository = inject(StudentRepositoryImpl);
 
-  execute(id: number, data: StudentInput) {
+  private readonly repository = inject(StudentRepository);
+
+  execute(id: number, data: UpdateStudentInputDto) {
     return this.repository.update(id, data);
   }
+
 }

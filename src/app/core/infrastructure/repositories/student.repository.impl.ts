@@ -1,56 +1,97 @@
-
 import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 
-import { StudentRepository, StudentInput }
-  from '../../domain/repositories/student.repository';
+import {
+  StudentRepository,
+  StudentInput
+} from '../../domain/repositories/student.repository';
 
 import { Student } from '../../domain/entities/student.entity';
-import { StudentApiService } from '../api/student-api.service';
-import { StudentMapper } from '../mappers/student.mapper';
+
+import { StudentApiService }
+from '../api/student-api.service';
+
+import { StudentMapper }
+from '../mappers/student.mapper';
 
 import { CreateStudentRequestDto }
-  from '../dto/student/create-student-request.dto';
+from '../dto/student/create-student-request.dto';
 
 import { UpdateStudentRequestDto }
-  from '../dto/student/update-student-request.dto';
+from '../dto/student/update-student-request.dto';
 
 @Injectable({
   providedIn: 'root'
 })
-export class StudentRepositoryImpl implements StudentRepository {
+export class StudentRepositoryImpl extends StudentRepository {
 
   private readonly api = inject(StudentApiService);
 
-  getAll(): Observable<Student[]> {
+  // Get All Students
+
+  override getAll(): Observable<Student[]> {
+
     return this.api.getAll().pipe(
-      map(items => items.map(item => StudentMapper.toDomain(item)))
+      map(items =>
+        items.map(item => StudentMapper.toDomain(item))
+      )
     );
+
   }
 
-  getById(id: number): Observable<Student> {
+  // Get Student By ID
+
+  override getById(id: number): Observable<Student> {
+
     return this.api.getById(id).pipe(
       map(item => StudentMapper.toDomain(item))
     );
+
   }
 
-  create(student: StudentInput): Observable<Student> {
-    const request: CreateStudentRequestDto = student;
+  // Create Student
+
+  override create(student: StudentInput): Observable<Student> {
+
+    const request: CreateStudentRequestDto = {
+      studentName: student.studentName,
+      mobileNumber: student.mobileNumber,
+      city: student.city,
+      emailAddress: student.emailAddress
+    };
 
     return this.api.create(request).pipe(
       map(item => StudentMapper.toDomain(item))
     );
+
   }
 
-  update(id: number, student: StudentInput): Observable<Student> {
-    const request: UpdateStudentRequestDto = student;
+  // Update Student
+
+  override update(
+    id: number,
+    student: StudentInput
+  ): Observable<Student> {
+
+    const request: UpdateStudentRequestDto = {
+      studentName: student.studentName,
+      mobileNumber: student.mobileNumber,
+      city: student.city,
+      emailAddress: student.emailAddress
+    };
 
     return this.api.update(id, request).pipe(
       map(item => StudentMapper.toDomain(item))
     );
+
   }
 
-  delete(id: number): Observable<void> {
+  // Delete Student
+
+  override delete(id: number): Observable<void> {
+
     return this.api.delete(id);
+
   }
+
 }

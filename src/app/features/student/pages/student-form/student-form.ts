@@ -1,5 +1,6 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+
 import {
   FormBuilder,
   ReactiveFormsModule,
@@ -10,6 +11,12 @@ import { ActivatedRoute, Router } from '@angular/router';
 
 import { StudentFormModel }
 from '../../models/student-form.model';
+
+import { CreateStudentInputDto }
+from '../../../../core/application/dto/student/create-student-input.dto';
+
+import { UpdateStudentInputDto }
+from '../../../../core/application/dto/student/update-student-input.dto';
 
 import { CreateStudentUseCase }
 from '../../../../core/application/use-cases/student/create-student.usecase';
@@ -73,9 +80,19 @@ export class StudentFormComponent implements OnInit {
     const id = this.route.snapshot.paramMap.get('id');
 
     if (id) {
-      this.studentId = Number(id);
+
+      const parsedId = Number(id);
+
+      if (!Number.isInteger(parsedId) || parsedId <= 0) {
+        this.error.set('Invalid student ID.');
+        return;
+      }
+
+      this.studentId = parsedId;
       this.isEditMode.set(true);
-      this.loadStudent(this.studentId);
+
+      this.loadStudent(parsedId);
+
     }
 
   }
@@ -83,6 +100,7 @@ export class StudentFormComponent implements OnInit {
   loadStudent(id: number): void {
 
     this.loading.set(true);
+    this.error.set('');
 
     this.getStudentById.execute(id).subscribe({
 
@@ -125,17 +143,35 @@ export class StudentFormComponent implements OnInit {
 
     }
 
-    const student: StudentFormModel =
+    const formValue: StudentFormModel =
       this.studentForm.getRawValue();
 
     this.loading.set(true);
     this.error.set('');
+    this.success.set('');
+
+    const studentData: CreateStudentInputDto = {
+
+      studentName: formValue.studentName,
+      mobileNumber: formValue.mobileNumber,
+      city: formValue.city || null,
+      emailAddress: formValue.emailAddress || null
+
+    };
 
     if (this.isEditMode()) {
 
+      if (this.studentId === null) {
+        this.error.set('Invalid student ID.');
+        this.loading.set(false);
+        return;
+      }
+
+      const updateData: UpdateStudentInputDto = studentData;
+
       this.updateStudent.execute(
-        this.studentId!,
-        student
+        this.studentId,
+        updateData
       ).subscribe({
 
         next: () => {
@@ -160,7 +196,7 @@ export class StudentFormComponent implements OnInit {
 
     } else {
 
-      this.createStudent.execute(student).subscribe({
+      this.createStudent.execute(studentData).subscribe({
 
         next: () => {
 

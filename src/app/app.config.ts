@@ -1,4 +1,3 @@
-
 import {
   ApplicationConfig,
   provideBrowserGlobalErrorListeners
@@ -15,35 +14,46 @@ import { routes } from './app.routes';
 
 // Domain Repositories
 import { CustomerRepository }
-  from './core/domain/repositories/customer.repository';
+from './core/domain/repositories/customer.repository';
 
 import { AuthRepository }
-  from './core/domain/repositories/auth.repository';
+from './core/domain/repositories/auth.repository';
 
 import { InvoiceRepository }
-  from './core/domain/repositories/invoice.repository';
+from './core/domain/repositories/invoice.repository';
 
 import { PaymentRepository }
-  from './core/domain/repositories/payment.repository';
+from './core/domain/repositories/payment.repository';
+
+import { ProductRepository }
+from './core/domain/repositories/product.repository';
+
+import { StudentRepository }
+from './core/domain/repositories/student.repository';
 
 // Infrastructure Repository Implementations
 import { CustomerRepositoryImpl }
-  from './core/infrastructure/repositories/customer.repository.impl';
+from './core/infrastructure/repositories/customer.repository.impl';
 
 import { AuthRepositoryImpl }
-  from './core/infrastructure/repositories/auth.repository.impl';
+from './core/infrastructure/repositories/auth.repository.impl';
 
 import { InvoiceRepositoryImpl }
-  from './core/infrastructure/repositories/invoice.repository.impl';
+from './core/infrastructure/repositories/invoice.repository.impl';
 
 import { PaymentRepositoryImpl }
-  from './core/infrastructure/repositories/payment.repository.impl';
-import { ProductRepository } from './core/domain/repositories/product.repository';
+from './core/infrastructure/repositories/payment.repository.impl';
 
-import { ProductRepositoryImpl } from './core/infrastructure/repositories/product.repository.impl';
+import { ProductRepositoryImpl }
+from './core/infrastructure/repositories/product.repository.impl';
+
+import { StudentRepositoryImpl }
+from './core/infrastructure/repositories/student.repository.impl';
+
 // Interceptor
 import { authInterceptor }
-  from './core/interceptors/auth.interceptor';
+from './core/interceptors/auth.interceptor';
+
 
 export const appConfig: ApplicationConfig = {
 
@@ -80,10 +90,18 @@ export const appConfig: ApplicationConfig = {
       provide: PaymentRepository,
       useClass: PaymentRepositoryImpl
     },
+
+    // Product Dependency Injection
     {
-  provide: ProductRepository,
-  useClass: ProductRepositoryImpl
-}
+      provide: ProductRepository,
+      useClass: ProductRepositoryImpl
+    },
+
+    // Student Dependency Injection
+    {
+      provide: StudentRepository,
+      useClass: StudentRepositoryImpl
+    }
 
   ]
 
