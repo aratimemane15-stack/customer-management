@@ -1,3 +1,4 @@
+
 import {
   Component,
   OnInit,
@@ -16,10 +17,13 @@ import { DeleteCustomerUseCase } from
 import { CustomerViewModel } from
   '../../models/customer-view.model';
 
+import { CustomerForm } from
+  '../customer-form/customer-form';
+
 @Component({
   selector: 'app-customer-list',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, CustomerForm],
   templateUrl: './customer-list.html',
   styleUrl: './customer-list.css'
 })
@@ -30,6 +34,9 @@ export class CustomerList implements OnInit {
   loading = false;
   errorMessage = '';
   successMessage = '';
+
+  showCustomerModal = false;
+  selectedCustomerId: number | null = null;
 
   constructor(
     private getCustomersUseCase: GetCustomersUseCase,
@@ -42,7 +49,7 @@ export class CustomerList implements OnInit {
     this.loadCustomers();
   }
 
-  // GET ALL CUSTOMERS
+  // GET CUSTOMERS
 
   loadCustomers(): void {
 
@@ -70,23 +77,54 @@ export class CustomerList implements OnInit {
         console.error('Get Customers Error:', error);
 
         this.errorMessage = 'Unable to load customers.';
-
         this.loading = false;
+
         this.cdr.detectChanges();
       }
     });
   }
 
-  // ADD CUSTOMER
+  // ADD CUSTOMER MODAL
 
   addCustomer(): void {
-    this.router.navigate(['/customers/add']);
+
+    this.successMessage = '';
+    this.errorMessage = '';
+
+    this.selectedCustomerId = null;
+    this.showCustomerModal = true;
   }
 
-  // EDIT CUSTOMER
+  // EDIT CUSTOMER MODAL
 
   editCustomer(id: number): void {
-    this.router.navigate(['/customers/edit', id]);
+
+    this.successMessage = '';
+    this.errorMessage = '';
+
+    this.selectedCustomerId = id;
+    this.showCustomerModal = true;
+  }
+
+  // CLOSE MODAL
+
+  closeCustomerModal(): void {
+
+    this.showCustomerModal = false;
+    this.selectedCustomerId = null;
+  }
+
+  // CUSTOMER SAVED
+
+  onCustomerSaved(action: 'created' | 'updated'): void {
+
+    this.closeCustomerModal();
+
+    this.successMessage = action === 'created'
+      ? 'Customer added successfully!'
+      : 'Customer updated successfully!';
+
+    this.loadCustomers();
   }
 
   // DELETE CUSTOMER
@@ -100,13 +138,18 @@ export class CustomerList implements OnInit {
     this.deleteCustomerUseCase.execute(id).subscribe({
 
       next: () => {
+
         this.successMessage = 'Customer deleted successfully!';
+
         this.loadCustomers();
       },
 
       error: (error) => {
+
         console.error('Delete Customer Error:', error);
+
         this.errorMessage = 'Unable to delete customer.';
+
         this.cdr.detectChanges();
       }
     });

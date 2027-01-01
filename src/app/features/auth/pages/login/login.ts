@@ -60,7 +60,7 @@ export class LoginComponent {
 
         this.loading = false;
 
-        this.router.navigate(['/customers']);
+        this.router.navigate(['/dashboard']);
 
       },
 

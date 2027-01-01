@@ -53,6 +53,10 @@
   background: #2563eb;
 }
 
+.add-btn:hover {
+  background: #1d4ed8;
+}
+
 .logout-btn {
   background: #dc2626;
 }
@@ -111,9 +115,48 @@ th {
 
 .success {
   color: #15803d;
+  margin-bottom: 15px;
+}
+
+/* MODAL OVERLAY */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.65);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  z-index: 1000;
+  overflow-y: auto;
+}
+
+.modal-content {
+  width: 100%;
+  max-width: 550px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: white;
+  border-radius: 14px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+  animation: modalOpen 0.2s ease;
+}
+
+@keyframes modalOpen {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @media(max-width: 600px) {
+
   .content {
     padding: 15px;
   }
@@ -123,4 +166,13 @@ th {
     gap: 15px;
     flex-direction: column;
   }
+
+  .header {
+    padding: 15px;
+  }
+
+  .modal-overlay {
+    padding: 10px;
+  }
+
 }

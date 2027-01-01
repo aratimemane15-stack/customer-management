@@ -6,11 +6,14 @@
     <h2>Create Invoice</h2>
     <p class="subtitle">Enter invoice details</p>
 
-    <form (ngSubmit)="saveInvoice()" #invoiceForm="ngForm">
+    <form
+      (ngSubmit)="saveInvoice()"
+      #invoiceForm="ngForm">
 
-      <!-- Customer -->
+      <!-- CUSTOMER -->
 
       <div class="form-group">
+
         <label>Select Customer</label>
 
         <select
@@ -18,7 +21,9 @@
           [(ngModel)]="customerId"
           required>
 
-          <option [ngValue]="0">Select Customer</option>
+          <option [ngValue]="0">
+            Select Customer
+          </option>
 
           <option
             *ngFor="let c of customers"
@@ -29,11 +34,13 @@
           </option>
 
         </select>
+
       </div>
 
-      <!-- Invoice Date -->
+      <!-- INVOICE DATE -->
 
       <div class="form-group">
+
         <label>Invoice Date</label>
 
         <input
@@ -41,9 +48,10 @@
           name="invoiceDate"
           [(ngModel)]="invoiceDate"
           required />
+
       </div>
 
-      <!-- Products -->
+      <!-- PRODUCTS -->
 
       <h3>Products</h3>
 
@@ -61,7 +69,9 @@
             (ngModelChange)="calculateTotal()"
             required>
 
-            <option [ngValue]="0">Select Product</option>
+            <option [ngValue]="0">
+              Select Product
+            </option>
 
             <option
               *ngFor="let p of products"
@@ -93,30 +103,33 @@
 
           <label>Amount + GST</label>
 
-<input
-  type="text"
-  [value]="getProduct(item.productId)
-    ? (
-        getProduct(item.productId)!.rate *
-        item.quantity *
-        (1 + getProduct(item.productId)!.gst / 100)
-        | number:'1.2-2'
-      )
-    : 0"
-  readonly />
+          <input
+            type="text"
+            [value]="getProduct(item.productId)
+              ? (
+                  getProduct(item.productId)!.rate *
+                  item.quantity *
+                  (1 + getProduct(item.productId)!.gst / 100)
+                  | number:'1.2-2'
+                )
+              : 0"
+            readonly />
 
         </div>
 
         <button
           type="button"
           class="remove-btn"
-          (click)="removeProduct(i)">
+          (click)="removeProduct(i)"
+          [disabled]="invoiceItems.length === 1">
 
           Remove
 
         </button>
 
       </div>
+
+      <!-- ADD PRODUCT -->
 
       <button
         type="button"
@@ -127,19 +140,24 @@
 
       </button>
 
-      <!-- Total -->
+      <!-- TOTAL -->
 
       <div class="total-section">
 
-        <h3>Total Amount: ₹{{ totalAmount | number:'1.2-2' }}</h3>
+        <h3>
+          Total Amount:
+          ₹{{ totalAmount | number:'1.2-2' }}
+        </h3>
 
       </div>
+
+      <!-- ERROR -->
 
       <p class="error" *ngIf="errorMessage">
         {{ errorMessage }}
       </p>
 
-      <!-- Buttons -->
+      <!-- BUTTONS -->
 
       <div class="buttons">
 

@@ -1,23 +1,23 @@
+
 .page-container {
-  padding: 30px;
-  background: #f5f7fb;
-  min-height: 100vh;
+  padding: 10px;
+  background: white;
+  box-sizing: border-box;
 }
 
 .form-card {
-  max-width: 850px;
+  width: 100%;
   margin: 0 auto;
   background: white;
-  padding: 30px;
-  border-radius: 12px;
-  box-shadow: 0 3px 15px rgba(0, 0, 0, 0.06);
+  padding: 15px;
+  box-sizing: border-box;
 }
 
 .form-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 30px;
+  margin-bottom: 25px;
 }
 
 .form-header h2 {
@@ -54,6 +54,8 @@
   border-radius: 7px;
   font-size: 14px;
   outline: none;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .form-group input:focus {
@@ -80,7 +82,6 @@ button {
   font-weight: 600;
 }
 
-.back-btn,
 .cancel-btn {
   background: #e2e8f0;
   color: #334155;
@@ -91,7 +92,8 @@ button {
   color: white;
 }
 
-.submit-btn:disabled {
+.submit-btn:disabled,
+.cancel-btn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
@@ -104,18 +106,23 @@ button {
   margin-bottom: 20px;
 }
 
+.loading-message {
+  color: #2563eb;
+  padding: 12px;
+}
+
 @media (max-width: 600px) {
 
   .form-grid {
     grid-template-columns: 1fr;
   }
 
-  .page-container {
-    padding: 15px;
+  .form-card {
+    padding: 8px;
   }
 
-  .form-card {
-    padding: 20px;
+  .form-header h2 {
+    font-size: 21px;
   }
 
 }

@@ -8,7 +8,6 @@ import {
 } from '@angular/core';
 
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
 
 import { StudentViewModel }
 from '../../models/student-view.model';
@@ -22,10 +21,16 @@ from '../../../../core/application/use-cases/student/get-students.usecase';
 import { DeleteStudentUseCase }
 from '../../../../core/application/use-cases/student/delete-student.usecase';
 
+import { StudentFormComponent }
+from '../student-form/student-form';
+
 @Component({
   selector: 'app-student-list',
   standalone: true,
-  imports: [CommonModule],
+  imports: [
+    CommonModule,
+    StudentFormComponent
+  ],
   templateUrl: './student-list.html',
   styleUrl: './student-list.css'
 })
@@ -33,7 +38,6 @@ export class StudentListComponent implements OnInit {
 
   private readonly getStudents = inject(GetStudentsUseCase);
   private readonly deleteStudent = inject(DeleteStudentUseCase);
-  private readonly router = inject(Router);
 
   students = signal<StudentViewModel[]>([]);
 
@@ -47,7 +51,12 @@ export class StudentListComponent implements OnInit {
 
   readonly pageSize = 10;
 
-  // Search and Filter
+  // MODAL
+
+  showStudentModal = signal(false);
+  selectedStudentId = signal<number | null>(null);
+
+  // SEARCH AND FILTER
 
   filteredStudents = computed(() => {
 
@@ -62,20 +71,16 @@ export class StudentListComponent implements OnInit {
     return this.students().filter(student =>
 
       (student.studentName ?? '')
-        .toLowerCase()
-        .includes(search) ||
+        .toLowerCase().includes(search) ||
 
       (student.city ?? '')
-        .toLowerCase()
-        .includes(search) ||
+        .toLowerCase().includes(search) ||
 
       (student.emailAddress ?? '')
-        .toLowerCase()
-        .includes(search) ||
+        .toLowerCase().includes(search) ||
 
       (student.mobileNumber ?? '')
-        .toLowerCase()
-        .includes(search) ||
+        .toLowerCase().includes(search) ||
 
       String(student.studentId).includes(search)
 
@@ -83,7 +88,7 @@ export class StudentListComponent implements OnInit {
 
   });
 
-  // Total Pages
+  // TOTAL PAGES
 
   totalPages = computed(() =>
 
@@ -96,7 +101,7 @@ export class StudentListComponent implements OnInit {
 
   );
 
-  // Pagination
+  // PAGINATION
 
   paginatedStudents = computed(() => {
 
@@ -110,7 +115,7 @@ export class StudentListComponent implements OnInit {
 
   });
 
-  // Displayed Range
+  // DISPLAYED RANGE
 
   startRecord = computed(() => {
 
@@ -132,12 +137,10 @@ export class StudentListComponent implements OnInit {
   );
 
   ngOnInit(): void {
-
     this.loadStudents();
-
   }
 
-  // Get All Students
+  // LOAD STUDENTS
 
   loadStudents(): void {
 
@@ -176,7 +179,7 @@ export class StudentListComponent implements OnInit {
 
   }
 
-  // Search
+  // SEARCH
 
   onSearch(event: Event): void {
 
@@ -184,28 +187,47 @@ export class StudentListComponent implements OnInit {
       (event.target as HTMLInputElement).value;
 
     this.searchText.set(value);
-
     this.currentPage.set(1);
 
   }
 
-  // Add Student
+  // ADD STUDENT MODAL
 
   addStudent(): void {
 
-    this.router.navigate(['/students/add']);
+    this.selectedStudentId.set(null);
+    this.showStudentModal.set(true);
 
   }
 
-  // Edit Student
+  // EDIT STUDENT MODAL
 
   editStudent(id: number): void {
 
-    this.router.navigate(['/students/edit', id]);
+    this.selectedStudentId.set(id);
+    this.showStudentModal.set(true);
 
   }
 
-  // Delete Student
+  // CLOSE MODAL
+
+  closeStudentModal(): void {
+
+    this.showStudentModal.set(false);
+    this.selectedStudentId.set(null);
+
+  }
+
+  // STUDENT SAVED
+
+  onStudentSaved(): void {
+
+    this.closeStudentModal();
+    this.loadStudents();
+
+  }
+
+  // DELETE STUDENT
 
   delete(id: number): void {
 
@@ -229,7 +251,6 @@ export class StudentListComponent implements OnInit {
       next: () => {
 
         this.deleting.set(false);
-
         this.loadStudents();
 
       },
@@ -250,7 +271,7 @@ export class StudentListComponent implements OnInit {
 
   }
 
-  // Previous Page
+  // PREVIOUS PAGE
 
   previousPage(): void {
 
@@ -260,7 +281,7 @@ export class StudentListComponent implements OnInit {
 
   }
 
-  // Next Page
+  // NEXT PAGE
 
   nextPage(): void {
 

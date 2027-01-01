@@ -1,17 +1,16 @@
 
 import {
   Component,
-  OnInit,
+  Input,
+  Output,
+  EventEmitter,
+  OnChanges,
+  SimpleChanges,
   ChangeDetectorRef
 } from '@angular/core';
 
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-
-import {
-  ActivatedRoute,
-  Router
-} from '@angular/router';
 
 import { CreateCustomerUseCase } from
   '../../../../core/application/use-cases/create-customer.usecase';
@@ -38,61 +37,58 @@ import { CustomerFormModel } from
   templateUrl: './customer-form.html',
   styleUrl: './customer-form.css'
 })
-export class CustomerForm implements OnInit {
+export class CustomerForm implements OnChanges {
 
-  customer: CustomerFormModel = {
-    customerName: '',
-    emailAddress: '',
-    mobileNumber: '',
-    city: ''
-  };
+  @Input() customerId: number | null = null;
 
-  customerId: number | null = null;
+  @Output() closeModal = new EventEmitter<void>();
+
+  @Output() customerSaved =
+    new EventEmitter<'created' | 'updated'>();
+
+  customer: CustomerFormModel = this.emptyCustomer();
 
   isEditMode = false;
   loading = false;
 
   errorMessage = '';
-  successMessage = '';
 
   constructor(
     private createUseCase: CreateCustomerUseCase,
     private updateUseCase: UpdateCustomerUseCase,
     private getByIdUseCase: GetCustomerByIdUseCase,
-    private route: ActivatedRoute,
-    private router: Router,
     private cdr: ChangeDetectorRef
   ) {}
 
-  ngOnInit(): void {
+  private emptyCustomer(): CustomerFormModel {
+    return {
+      customerName: '',
+      emailAddress: '',
+      mobileNumber: '',
+      city: ''
+    };
+  }
 
-    const id = this.route.snapshot.paramMap.get('id');
+  ngOnChanges(changes: SimpleChanges): void {
 
-    if (id !== null) {
+    if (changes['customerId']) {
 
-      const parsedId = Number(id);
+      this.isEditMode = this.customerId !== null;
 
-      if (
-        !Number.isInteger(parsedId) ||
-        parsedId <= 0
-      ) {
-        this.errorMessage = 'Invalid customer ID.';
-        return;
+      this.customer = this.emptyCustomer();
+      this.errorMessage = '';
+
+      if (this.customerId !== null) {
+        this.loadCustomer(this.customerId);
       }
-
-      this.customerId = parsedId;
-      this.isEditMode = true;
-
-      this.loadCustomer(parsedId);
     }
   }
 
-  // GET CUSTOMER BY ID
+  // GET CUSTOMER
 
   loadCustomer(id: number): void {
 
     this.loading = true;
-    this.errorMessage = '';
 
     this.getByIdUseCase.execute(id).subscribe({
 
@@ -111,10 +107,9 @@ export class CustomerForm implements OnInit {
 
       error: (error) => {
 
-        console.error('Get Customer Error:', error);
+        console.error(error);
 
-        this.errorMessage =
-          'Unable to load customer.';
+        this.errorMessage = 'Unable to load customer.';
 
         this.loading = false;
         this.cdr.detectChanges();
@@ -122,12 +117,11 @@ export class CustomerForm implements OnInit {
     });
   }
 
-  // CREATE / UPDATE CUSTOMER
+  // SAVE CUSTOMER
 
   saveCustomer(): void {
 
     this.errorMessage = '';
-    this.successMessage = '';
 
     const customerData: CustomerFormModel = {
       customerName: this.customer.customerName.trim(),
@@ -142,19 +136,15 @@ export class CustomerForm implements OnInit {
       !customerData.mobileNumber ||
       !customerData.city
     ) {
-
       this.errorMessage = 'Please fill all fields.';
       return;
     }
 
     this.loading = true;
 
-    // UPDATE CUSTOMER
+    // UPDATE
 
-    if (
-      this.isEditMode &&
-      this.customerId !== null
-    ) {
+    if (this.customerId !== null) {
 
       const dto: UpdateCustomerInputDto = {
         customerId: this.customerId,
@@ -165,18 +155,15 @@ export class CustomerForm implements OnInit {
 
         next: () => {
 
-          this.successMessage =
-            'Customer updated successfully!';
-
-          this.router.navigate(['/customers']);
+          this.loading = false;
+          this.customerSaved.emit('updated');
         },
 
         error: (error) => {
 
-          console.error('Update Customer Error:', error);
+          console.error(error);
 
-          this.errorMessage =
-            'Unable to update customer.';
+          this.errorMessage = 'Unable to update customer.';
 
           this.loading = false;
           this.cdr.detectChanges();
@@ -185,7 +172,7 @@ export class CustomerForm implements OnInit {
 
     } else {
 
-      // CREATE CUSTOMER
+      // CREATE
 
       const dto: CreateCustomerInputDto = customerData;
 
@@ -193,18 +180,15 @@ export class CustomerForm implements OnInit {
 
         next: () => {
 
-          this.successMessage =
-            'Customer added successfully!';
-
-          this.router.navigate(['/customers']);
+          this.loading = false;
+          this.customerSaved.emit('created');
         },
 
         error: (error) => {
 
-          console.error('Create Customer Error:', error);
+          console.error(error);
 
-          this.errorMessage =
-            'Unable to add customer.';
+          this.errorMessage = 'Unable to add customer.';
 
           this.loading = false;
           this.cdr.detectChanges();
@@ -213,9 +197,9 @@ export class CustomerForm implements OnInit {
     }
   }
 
-  // CANCEL
+  // CLOSE
 
   cancel(): void {
-    this.router.navigate(['/customers']);
+    this.closeModal.emit();
   }
 }

@@ -1,7 +1,7 @@
 
 <div class="page-container">
 
-  <!-- Page Header -->
+  <!-- PAGE HEADER -->
 
   <div class="page-header">
 
@@ -21,7 +21,7 @@
 
   </div>
 
-  <!-- Statistics -->
+  <!-- STATISTICS -->
 
   <div class="stats">
 
@@ -53,7 +53,7 @@
 
   </div>
 
-  <!-- Student Table Card -->
+  <!-- STUDENT TABLE -->
 
   <div class="table-card">
 
@@ -61,7 +61,6 @@
 
       <div>
         <h2>Student Records</h2>
-
         <p>View and manage student information.</p>
       </div>
 
@@ -78,7 +77,7 @@
 
     </div>
 
-    <!-- Loading -->
+    <!-- LOADING -->
 
     @if (loading()) {
 
@@ -92,7 +91,7 @@
 
     }
 
-    <!-- Error -->
+    <!-- ERROR -->
 
     @if (error()) {
 
@@ -113,7 +112,7 @@
 
     }
 
-    <!-- Student Table -->
+    <!-- TABLE -->
 
     @if (!loading() && !error()) {
 
@@ -143,9 +142,7 @@
 
               <tr>
 
-                <td>
-                  {{ student.studentId }}
-                </td>
+                <td>{{ student.studentId }}</td>
 
                 <td class="student-name">
                   {{ student.studentName || '-' }}
@@ -221,7 +218,7 @@
 
       </div>
 
-      <!-- Pagination -->
+      <!-- PAGINATION -->
 
       <div class="pagination">
 
@@ -255,9 +252,7 @@
           </button>
 
           <span class="page-number">
-
             {{ currentPage() }} / {{ totalPages() }}
-
           </span>
 
           <button
@@ -274,6 +269,37 @@
       </div>
 
     }
+
+  </div>
+
+</div>
+
+<!-- STUDENT MODAL -->
+
+<div
+  class="modal-overlay"
+  *ngIf="showStudentModal()"
+  (click)="closeStudentModal()">
+
+  <div
+    class="modal-content"
+    (click)="$event.stopPropagation()">
+
+    <button
+      type="button"
+      class="close-btn"
+      (click)="closeStudentModal()">
+
+      &times;
+
+    </button>
+
+    <app-student-form
+      [studentId]="selectedStudentId()"
+      (saved)="onStudentSaved()"
+      (cancelled)="closeStudentModal()">
+
+    </app-student-form>
 
   </div>
 

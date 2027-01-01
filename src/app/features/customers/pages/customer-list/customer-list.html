@@ -28,25 +28,17 @@
 
     </div>
 
-    <!-- Success Message -->
-
     <p class="success" *ngIf="successMessage">
       {{ successMessage }}
     </p>
-
-    <!-- Error Message -->
 
     <p class="error" *ngIf="errorMessage">
       {{ errorMessage }}
     </p>
 
-    <!-- Loading -->
-
     <div *ngIf="loading">
       Loading customers...
     </div>
-
-    <!-- Customer Table -->
 
     <div
       class="table-container"
@@ -70,13 +62,9 @@
           <tr *ngFor="let customer of customers">
 
             <td>{{ customer.customerId }}</td>
-
             <td>{{ customer.customerName }}</td>
-
             <td>{{ customer.emailAddress }}</td>
-
             <td>{{ customer.mobileNumber }}</td>
-
             <td>{{ customer.city }}</td>
 
             <td class="actions">
@@ -112,3 +100,12 @@
   </div>
 
 </div>
+
+<!-- CUSTOMER MODAL -->
+
+<app-customer-form
+  *ngIf="showCustomerModal"
+  [customerId]="selectedCustomerId"
+  (closeModal)="closeCustomerModal()"
+  (customerSaved)="onCustomerSaved($event)">
+</app-customer-form>

@@ -1,4 +1,16 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+
+import {
+  Component,
+  OnInit,
+  OnChanges,
+  SimpleChanges,
+  inject,
+  signal,
+  Input,
+  Output,
+  EventEmitter
+} from '@angular/core';
+
 import { CommonModule } from '@angular/common';
 
 import {
@@ -6,8 +18,6 @@ import {
   ReactiveFormsModule,
   Validators
 } from '@angular/forms';
-
-import { ActivatedRoute, Router } from '@angular/router';
 
 import { StudentFormModel }
 from '../../models/student-form.model';
@@ -37,22 +47,28 @@ from '../../../../core/application/use-cases/student/get-student-by-id.usecase';
   templateUrl: './student-form.html',
   styleUrl: './student-form.css'
 })
-export class StudentFormComponent implements OnInit {
+export class StudentFormComponent implements OnInit, OnChanges {
+
+  // INPUT AND OUTPUT
+
+  @Input() studentId: number | null = null;
+
+  @Output() saved = new EventEmitter<void>();
+
+  @Output() cancelled = new EventEmitter<void>();
 
   private readonly fb = inject(FormBuilder);
-  private readonly router = inject(Router);
-  private readonly route = inject(ActivatedRoute);
 
   private readonly createStudent = inject(CreateStudentUseCase);
   private readonly updateStudent = inject(UpdateStudentUseCase);
   private readonly getStudentById = inject(GetStudentByIdUseCase);
 
-  studentId: number | null = null;
-
   isEditMode = signal(false);
   loading = signal(false);
   error = signal('');
   success = signal('');
+
+  // REACTIVE FORM
 
   studentForm = this.fb.nonNullable.group({
 
@@ -76,26 +92,47 @@ export class StudentFormComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    this.initializeForm();
+  }
 
-    const id = this.route.snapshot.paramMap.get('id');
+  ngOnChanges(changes: SimpleChanges): void {
 
-    if (id) {
+    if (
+      changes['studentId'] &&
+      !changes['studentId'].firstChange
+    ) {
 
-      const parsedId = Number(id);
-
-      if (!Number.isInteger(parsedId) || parsedId <= 0) {
-        this.error.set('Invalid student ID.');
-        return;
-      }
-
-      this.studentId = parsedId;
-      this.isEditMode.set(true);
-
-      this.loadStudent(parsedId);
+      this.initializeForm();
 
     }
 
   }
+
+  // INITIALIZE FORM
+
+  initializeForm(): void {
+
+    this.studentForm.reset({
+
+      studentName: '',
+      mobileNumber: '',
+      city: '',
+      emailAddress: ''
+
+    });
+
+    this.error.set('');
+    this.success.set('');
+
+    this.isEditMode.set(this.studentId !== null);
+
+    if (this.studentId !== null) {
+      this.loadStudent(this.studentId);
+    }
+
+  }
+
+  // LOAD STUDENT
 
   loadStudent(id: number): void {
 
@@ -121,9 +158,11 @@ export class StudentFormComponent implements OnInit {
 
       error: err => {
 
-        console.error(err);
+        console.error('Get Student Error:', err);
 
-        this.error.set('Unable to load student details.');
+        this.error.set(
+          'Unable to load student details.'
+        );
 
         this.loading.set(false);
 
@@ -133,7 +172,13 @@ export class StudentFormComponent implements OnInit {
 
   }
 
+  // SUBMIT FORM
+
   onSubmit(): void {
+
+    if (this.loading()) {
+      return;
+    }
 
     if (this.studentForm.invalid) {
 
@@ -159,12 +204,17 @@ export class StudentFormComponent implements OnInit {
 
     };
 
+    // UPDATE STUDENT
+
     if (this.isEditMode()) {
 
       if (this.studentId === null) {
+
         this.error.set('Invalid student ID.');
         this.loading.set(false);
+
         return;
+
       }
 
       const updateData: UpdateStudentInputDto = studentData;
@@ -177,14 +227,13 @@ export class StudentFormComponent implements OnInit {
         next: () => {
 
           this.loading.set(false);
-
-          this.router.navigate(['/students']);
+          this.saved.emit();
 
         },
 
         error: err => {
 
-          console.error(err);
+          console.error('Update Student Error:', err);
 
           this.error.set('Unable to update student.');
 
@@ -196,19 +245,20 @@ export class StudentFormComponent implements OnInit {
 
     } else {
 
+      // CREATE STUDENT
+
       this.createStudent.execute(studentData).subscribe({
 
         next: () => {
 
           this.loading.set(false);
-
-          this.router.navigate(['/students']);
+          this.saved.emit();
 
         },
 
         error: err => {
 
-          console.error(err);
+          console.error('Create Student Error:', err);
 
           this.error.set('Unable to create student.');
 
@@ -222,9 +272,15 @@ export class StudentFormComponent implements OnInit {
 
   }
 
+  // CANCEL
+
   cancel(): void {
 
-    this.router.navigate(['/students']);
+    if (this.loading()) {
+      return;
+    }
+
+    this.cancelled.emit();
 
   }
 

@@ -1,25 +1,32 @@
 
-<div class="form-container">
+<div class="modal-overlay" (click)="cancel()">
 
-  <div class="form-card">
+  <div class="modal-card" (click)="$event.stopPropagation()">
 
-    <h2>
-      {{ isEditMode ? 'Update Customer' : 'Add Customer' }}
-    </h2>
+    <div class="modal-header">
 
-    <p class="subtitle">
-      {{ isEditMode
-        ? 'Update customer information'
-        : 'Enter new customer information' }}
-    </p>
+      <div>
+        <h2>
+          {{ isEditMode ? 'Update Customer' : 'Add Customer' }}
+        </h2>
 
-    <!-- Loading -->
+        <p>
+          Enter customer information
+        </p>
+      </div>
 
-    <div class="loading" *ngIf="loading">
-      Please wait...
+      <button
+        type="button"
+        class="close-btn"
+        (click)="cancel()">
+        &times;
+      </button>
+
     </div>
 
-    <!-- Customer Form -->
+    <div *ngIf="loading" class="loading">
+      Please wait...
+    </div>
 
     <form
       *ngIf="!loading"
@@ -35,8 +42,7 @@
           name="customerName"
           [(ngModel)]="customer.customerName"
           placeholder="Enter customer name"
-          required
-        />
+          required />
 
       </div>
 
@@ -49,8 +55,7 @@
           name="emailAddress"
           [(ngModel)]="customer.emailAddress"
           placeholder="Enter email address"
-          required
-        />
+          required />
 
       </div>
 
@@ -63,8 +68,7 @@
           name="mobileNumber"
           [(ngModel)]="customer.mobileNumber"
           placeholder="Enter mobile number"
-          required
-        />
+          required />
 
       </div>
 
@@ -77,18 +81,13 @@
           name="city"
           [(ngModel)]="customer.city"
           placeholder="Enter city"
-          required
-        />
+          required />
 
       </div>
-
-      <!-- Error -->
 
       <p class="error" *ngIf="errorMessage">
         {{ errorMessage }}
       </p>
-
-      <!-- Buttons -->
 
       <div class="buttons">
 
@@ -97,9 +96,7 @@
           class="save-btn"
           [disabled]="loading || customerForm.invalid">
 
-          {{ isEditMode
-            ? 'Update Customer'
-            : 'Save Customer' }}
+          {{ isEditMode ? 'Update Customer' : 'Save Customer' }}
 
         </button>
 

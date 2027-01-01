@@ -1,8 +1,7 @@
 
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
 
 import { Customer } from '../../../../core/domain/entities/customer.entity';
 
@@ -28,6 +27,9 @@ import {
 })
 export class InvoiceForm implements OnInit {
 
+  @Output() invoiceSaved = new EventEmitter<void>();
+  @Output() cancelled = new EventEmitter<void>();
+
   customers: Customer[] = [];
   products: InvoiceProductModel[] = [];
 
@@ -47,8 +49,7 @@ export class InvoiceForm implements OnInit {
   constructor(
     private getCustomersUseCase: GetCustomersUseCase,
     private createInvoiceUseCase: CreateInvoiceUseCase,
-    private productApi: ProductApiService,
-    private router: Router
+    private productApi: ProductApiService
   ) {}
 
   ngOnInit(): void {
@@ -56,80 +57,49 @@ export class InvoiceForm implements OnInit {
     this.loadProducts();
   }
 
-  // LOAD CUSTOMERS
-
   loadCustomers(): void {
-
     this.getCustomersUseCase.execute().subscribe({
-
-      next: (response) => {
+      next: response => {
         this.customers = response;
       },
-
-      error: (error) => {
+      error: error => {
         console.error('Customer API Error:', error);
         this.errorMessage = 'Unable to load customers';
       }
-
     });
-
   }
 
-  // LOAD PRODUCTS
-
   loadProducts(): void {
-
     this.productApi.getAll().subscribe({
-
-      next: (response) => {
+      next: response => {
         this.products = response;
       },
-
-      error: (error) => {
+      error: error => {
         console.error('Product API Error:', error);
         this.errorMessage = 'Unable to load products';
       }
-
     });
-
   }
 
-  // ADD PRODUCT
-
   addProduct(): void {
-
     this.invoiceItems.push({
       productId: 0,
       quantity: 1
     });
-
   }
-
-  // REMOVE PRODUCT
 
   removeProduct(index: number): void {
-
     if (this.invoiceItems.length > 1) {
-
       this.invoiceItems.splice(index, 1);
-
       this.calculateTotal();
-
     }
-
   }
 
-  // GET PRODUCT
-
   getProduct(id: number): InvoiceProductModel | undefined {
-
     return this.products.find(
       product => product.productId === Number(id)
     );
-
   }
-
-  // CALCULATE TOTAL
 
   calculateTotal(): void {
 
@@ -142,42 +112,29 @@ export class InvoiceForm implements OnInit {
       if (product && item.quantity > 0) {
 
         const amount = product.rate * item.quantity;
-
-        const gstAmount =
-          amount * product.gst / 100;
+        const gstAmount = amount * product.gst / 100;
 
         total += amount + gstAmount;
-
       }
-
     }
 
     this.totalAmount = Number(total.toFixed(2));
-
   }
-
-  // SAVE INVOICE
 
   saveInvoice(): void {
 
     this.errorMessage = '';
 
-    if (this.loading) {
-      return;
-    }
+    if (this.loading) return;
 
     if (!this.customerId) {
-
       this.errorMessage = 'Please select customer';
       return;
-
     }
 
     if (!this.invoiceDate) {
-
       this.errorMessage = 'Please select invoice date';
       return;
-
     }
 
     if (
@@ -188,52 +145,34 @@ export class InvoiceForm implements OnInit {
           item.quantity <= 0
       )
     ) {
-
-      this.errorMessage =
-        'Please select valid products and quantities';
-
+      this.errorMessage = 'Please select valid products and quantities';
       return;
-
     }
-
-    // CHECK DUPLICATE PRODUCTS
 
     const productIds = this.invoiceItems.map(
       item => Number(item.productId)
     );
 
     if (new Set(productIds).size !== productIds.length) {
-
       this.errorMessage = 'Duplicate products are not allowed';
       return;
-
     }
-
-    // CHECK STOCK
 
     for (const item of this.invoiceItems) {
 
       const product = this.getProduct(item.productId);
 
       if (!product) {
-
         this.errorMessage = 'Invalid product selected';
         return;
-
       }
 
       if (item.quantity > product.stockQuantity) {
-
         this.errorMessage =
           `Available stock for ${product.productName} is ${product.stockQuantity}`;
-
         return;
-
       }
-
     }
-
-    // FEATURE MODEL
 
     const formModel: InvoiceFormModel = {
 
@@ -249,41 +188,33 @@ export class InvoiceForm implements OnInit {
       })),
 
       totalAmount: this.totalAmount
-
     };
-
-    // APPLICATION INPUT DTO
 
     const invoiceInput: CreateInvoiceInputDto = {
 
       customerId: formModel.customerId,
-
       invoiceDate: formModel.invoiceDate,
-
       totalAmount: formModel.totalAmount,
 
       products: formModel.invoiceItems.map(item => ({
         productId: item.productId,
         quantity: item.quantity
       }))
-
     };
 
     this.loading = true;
 
     this.createInvoiceUseCase.execute(invoiceInput).subscribe({
 
-      next: (response) => {
+      next: () => {
 
-        console.log('Invoice Created:', response);
+        this.loading = false;
 
-        alert('Invoice created successfully!');
-
-        this.router.navigate(['/invoices']);
+        this.invoiceSaved.emit();
 
       },
 
-      error: (error) => {
+      error: error => {
 
         console.error('Invoice Create Error:', error);
 
@@ -292,19 +223,11 @@ export class InvoiceForm implements OnInit {
           (error.status ?? 'Unknown');
 
         this.loading = false;
-
       }
-
     });
-
   }
-
-  // CANCEL
 
   cancel(): void {
-
-    this.router.navigate(['/invoices']);
-
+    this.cancelled.emit();
   }
-
 }

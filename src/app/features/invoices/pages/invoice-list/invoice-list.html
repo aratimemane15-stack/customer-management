@@ -1,15 +1,23 @@
 
 <div class="dashboard">
 
+  <!-- HEADER -->
+
   <header class="header">
+
     <h2>Invoice Management</h2>
 
-    <button class="logout-btn" (click)="logout()">
+    <button
+      class="logout-btn"
+      (click)="logout()">
       Logout
     </button>
+
   </header>
 
   <div class="content">
+
+    <!-- TITLE -->
 
     <div class="title-section">
 
@@ -18,25 +26,42 @@
         <p>Manage all your invoices</p>
       </div>
 
-      <button class="add-btn" (click)="addInvoice()">
+      <button
+        class="add-btn"
+        (click)="addInvoice()">
         + Add Invoice
       </button>
 
     </div>
 
+    <!-- SUCCESS -->
+
+    <p class="success" *ngIf="successMessage">
+      {{ successMessage }}
+    </p>
+
+    <!-- ERROR -->
+
     <p class="error" *ngIf="errorMessage">
       {{ errorMessage }}
     </p>
 
-    <div *ngIf="loading">
+    <!-- LOADING -->
+
+    <div class="loading" *ngIf="loading">
       Loading invoices...
     </div>
 
-    <div class="table-container" *ngIf="!loading">
+    <!-- TABLE -->
+
+    <div
+      class="table-container"
+      *ngIf="!loading">
 
       <table>
 
         <thead>
+
           <tr>
             <th>Invoice ID</th>
             <th>Customer ID</th>
@@ -44,6 +69,7 @@
             <th>Total Amount</th>
             <th>Actions</th>
           </tr>
+
         </thead>
 
         <tbody>
@@ -62,10 +88,10 @@
               ₹{{ invoice.totalAmount | number:'1.2-2' }}
             </td>
 
-            <td class="actions">
+            <td>
 
               <button
-                class="edit-btn"
+                class="view-btn"
                 (click)="viewInvoice(invoice.invoiceId)">
                 View
               </button>
@@ -74,12 +100,10 @@
 
           </tr>
 
-          <tr *ngIf="invoices.length === 0 && !errorMessage">
-
-            <td colspan="5">
-              No invoices found
+          <tr *ngIf="invoices.length === 0">
+            <td colspan="5" class="empty">
+              No invoices found.
             </td>
-
           </tr>
 
         </tbody>
@@ -87,6 +111,34 @@
       </table>
 
     </div>
+
+  </div>
+
+</div>
+
+
+<!-- INVOICE MODAL -->
+
+<div
+  class="modal-overlay"
+  *ngIf="showInvoiceModal"
+  (click)="closeInvoiceModal()">
+
+  <div
+    class="modal-content"
+    (click)="$event.stopPropagation()">
+
+    <button
+      type="button"
+      class="close-btn"
+      (click)="closeInvoiceModal()">
+      &times;
+    </button>
+
+    <app-invoice-form
+      (invoiceSaved)="onInvoiceSaved()"
+      (cancelled)="onInvoiceCancelled()">
+    </app-invoice-form>
 
   </div>
 
