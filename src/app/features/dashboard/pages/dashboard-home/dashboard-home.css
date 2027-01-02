@@ -2,117 +2,142 @@
 :host {
   display: block;
   width: 100%;
+  font-family: Arial, sans-serif;
+  font-size: 16px;
+  box-sizing: border-box;
 }
 
-.dashboard-home {
-  padding: 10px;
+* {
+  box-sizing: border-box;
 }
+
+/* MAIN DASHBOARD */
+
+.dashboard-home {
+  width: 100%;
+  padding: 20px;
+  font-family: Arial, sans-serif;
+  font-size: 16px;
+}
+
+/* WELCOME SECTION */
 
 .welcome-section {
   margin-bottom: 30px;
 }
 
 .welcome-section h1 {
-  font-size: 28px;
+  font-family: Arial, sans-serif;
+  font-size: 16px;
+  font-weight: 600;
   color: #172554;
-  margin-bottom: 10px;
+  margin: 0 0 10px;
 }
 
 .welcome-section p {
+  font-family: Arial, sans-serif;
+  font-size: 16px;
+  font-weight: 400;
   color: #64748b;
-  font-size: 15px;
+  margin: 0;
+  line-height: 1.5;
 }
+
+/* DASHBOARD CARDS */
 
 .stats-container {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 22px;
+  gap: 20px;
+  width: 100%;
 }
+
+/* CARD DESIGN */
 
 .stat-card {
   background: #ffffff;
-  padding: 25px;
-  border-radius: 12px;
+  padding: 20px;
+  border-radius: 10px;
   border: 1px solid #e2e8f0;
   cursor: pointer;
   transition: all 0.25s ease;
+  min-width: 0;
+  font-family: Arial, sans-serif;
+  font-size: 16px;
 }
+
+/* HOVER EFFECT */
 
 .stat-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+  transform: translateY(-3px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+  border-color: #cbd5e1;
 }
+
+/* ICON */
 
 .stat-icon {
-  font-size: 35px;
-  margin-bottom: 15px;
-}
-
-.stat-card h3 {
-  color: #1e293b;
-  font-size: 19px;
+  font-size: 16px;
   margin-bottom: 10px;
 }
 
-.stat-card p {
-  color: #64748b;
-  font-size: 14px;
+/* CARD HEADING */
+
+.stat-card h3 {
+  font-family: Arial, sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  color: #1e293b;
+  margin: 0 0 10px;
 }
+
+/* CARD DESCRIPTION */
+
+.stat-card p {
+  font-family: Arial, sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  color: #64748b;
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* CARD LINK */
 
 .stat-card span {
   display: inline-block;
   margin-top: 15px;
+  font-family: Arial, sans-serif;
+  font-size: 16px;
+  font-weight: 600;
   color: #2563eb;
-  font-weight: 600;
 }
 
-.quick-actions {
-  background: #ffffff;
-  padding: 25px;
-  margin-top: 30px;
-  border-radius: 12px;
-  border: 1px solid #e2e8f0;
-}
-
-.quick-actions h2 {
-  font-size: 20px;
-  margin-bottom: 20px;
-  color: #172554;
-}
-
-.action-buttons {
-  display: flex;
-  gap: 15px;
-  flex-wrap: wrap;
-}
-
-.action-buttons button {
-  padding: 12px 18px;
-  border: none;
-  background: #2563eb;
-  color: white;
-  border-radius: 7px;
-  cursor: pointer;
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.action-buttons button:hover {
-  background: #1d4ed8;
-}
+/* TABLET */
 
 @media (max-width: 900px) {
+
   .stats-container {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
 }
 
+/* MOBILE */
+
 @media (max-width: 600px) {
-  .stats-container {
-    grid-template-columns: 1fr;
+
+  .dashboard-home {
+    padding: 12px;
   }
 
-  .welcome-section h1 {
-    font-size: 22px;
+  .stats-container {
+    grid-template-columns: 1fr;
+    gap: 14px;
   }
+
+  .stat-card {
+    padding: 18px;
+  }
+
 }

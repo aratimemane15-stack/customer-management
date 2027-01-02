@@ -3,129 +3,135 @@
 
   <div class="form-card">
 
-    <h2>Create Invoice</h2>
-    <p class="subtitle">Enter invoice details</p>
+    <div class="form-header">
+      <div>
+        <h2>Create Invoice</h2>
+        <p class="subtitle">Enter invoice details</p>
+      </div>
+    </div>
 
     <form
       (ngSubmit)="saveInvoice()"
       #invoiceForm="ngForm">
 
-      <!-- CUSTOMER -->
+      <!-- CUSTOMER AND DATE -->
 
-      <div class="form-group">
+      <div class="top-fields">
 
-        <label>Select Customer</label>
+        <div class="form-group">
+          <label>Select Customer</label>
 
-        <select
-          name="customerId"
-          [(ngModel)]="customerId"
-          required>
+          <select
+            name="customerId"
+            [(ngModel)]="customerId"
+            required>
 
-          <option [ngValue]="0">
-            Select Customer
-          </option>
+            <option [ngValue]="0">
+              Select Customer
+            </option>
 
-          <option
-            *ngFor="let c of customers"
-            [ngValue]="c.customerId">
+            <option
+              *ngFor="let c of customers"
+              [ngValue]="c.customerId">
+              {{ c.customerName }}
+            </option>
 
-            {{ c.customerName }}
+          </select>
+        </div>
 
-          </option>
+        <div class="form-group">
+          <label>Invoice Date</label>
 
-        </select>
-
-      </div>
-
-      <!-- INVOICE DATE -->
-
-      <div class="form-group">
-
-        <label>Invoice Date</label>
-
-        <input
-          type="date"
-          name="invoiceDate"
-          [(ngModel)]="invoiceDate"
-          required />
+          <input
+            type="date"
+            name="invoiceDate"
+            [(ngModel)]="invoiceDate"
+            required />
+        </div>
 
       </div>
 
       <!-- PRODUCTS -->
 
-      <h3>Products</h3>
+      <div class="products-heading">
+        <h3>Products</h3>
+      </div>
 
-      <div
-        class="product-row"
-        *ngFor="let item of invoiceItems; let i = index">
+      <div class="products-container">
 
-        <div class="form-group">
+        <div
+          class="product-row"
+          *ngFor="let item of invoiceItems; let i = index">
 
-          <label>Product</label>
+          <div class="form-group product-field">
 
-          <select
-            [name]="'product' + i"
-            [(ngModel)]="item.productId"
-            (ngModelChange)="calculateTotal()"
-            required>
+            <label>Product</label>
 
-            <option [ngValue]="0">
-              Select Product
-            </option>
+            <select
+              [name]="'product' + i"
+              [(ngModel)]="item.productId"
+              (ngModelChange)="calculateTotal()"
+              required>
 
-            <option
-              *ngFor="let p of products"
-              [ngValue]="p.productId">
+              <option [ngValue]="0">
+                Select Product
+              </option>
 
-              {{ p.productName }} - ₹{{ p.rate }}
+              <option
+                *ngFor="let p of products"
+                [ngValue]="p.productId">
 
-            </option>
+                {{ p.productName }} - ₹{{ p.rate }}
 
-          </select>
+              </option>
+
+            </select>
+
+          </div>
+
+          <div class="form-group quantity-field">
+
+            <label>Quantity</label>
+
+            <input
+              type="number"
+              [name]="'quantity' + i"
+              [(ngModel)]="item.quantity"
+              (ngModelChange)="calculateTotal()"
+              min="1"
+              required />
+
+          </div>
+
+          <div class="form-group amount-field">
+
+            <label>Amount + GST</label>
+
+            <input
+              type="text"
+              [value]="getProduct(item.productId)
+                ? (
+                    getProduct(item.productId)!.rate *
+                    item.quantity *
+                    (1 + getProduct(item.productId)!.gst / 100)
+                    | number:'1.2-2'
+                  )
+                : 0"
+              readonly />
+
+          </div>
+
+          <button
+            type="button"
+            class="remove-btn"
+            (click)="removeProduct(i)"
+            [disabled]="invoiceItems.length === 1">
+
+            Remove
+
+          </button>
 
         </div>
-
-        <div class="form-group">
-
-          <label>Quantity</label>
-
-          <input
-            type="number"
-            [name]="'quantity' + i"
-            [(ngModel)]="item.quantity"
-            (ngModelChange)="calculateTotal()"
-            min="1"
-            required />
-
-        </div>
-
-        <div class="form-group">
-
-          <label>Amount + GST</label>
-
-          <input
-            type="text"
-            [value]="getProduct(item.productId)
-              ? (
-                  getProduct(item.productId)!.rate *
-                  item.quantity *
-                  (1 + getProduct(item.productId)!.gst / 100)
-                  | number:'1.2-2'
-                )
-              : 0"
-            readonly />
-
-        </div>
-
-        <button
-          type="button"
-          class="remove-btn"
-          (click)="removeProduct(i)"
-          [disabled]="invoiceItems.length === 1">
-
-          Remove
-
-        </button>
 
       </div>
 

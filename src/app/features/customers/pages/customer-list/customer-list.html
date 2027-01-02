@@ -1,17 +1,21 @@
 
 <div class="dashboard">
 
+  <!-- HEADER -->
+
   <header class="header">
+
     <h2>Customer Management</h2>
 
-    <button
-      class="logout-btn"
-      (click)="logout()">
-      Logout
-    </button>
+   
+
   </header>
 
+  <!-- MAIN CONTENT -->
+
   <div class="content">
+
+    <!-- TITLE SECTION -->
 
     <div class="title-section">
 
@@ -20,29 +24,33 @@
         <p>Manage all your customers</p>
       </div>
 
-      <button
-        class="add-btn"
-        (click)="addCustomer()">
+      <button class="add-btn" (click)="addCustomer()">
         + Add Customer
       </button>
 
     </div>
 
+    <!-- SUCCESS MESSAGE -->
+
     <p class="success" *ngIf="successMessage">
       {{ successMessage }}
     </p>
+
+    <!-- ERROR MESSAGE -->
 
     <p class="error" *ngIf="errorMessage">
       {{ errorMessage }}
     </p>
 
-    <div *ngIf="loading">
+    <!-- LOADING -->
+
+    <div *ngIf="loading" class="loading">
       Loading customers...
     </div>
 
-    <div
-      class="table-container"
-      *ngIf="!loading">
+    <!-- CUSTOMER TABLE -->
+
+    <div class="table-container" *ngIf="!loading">
 
       <table>
 
@@ -62,9 +70,13 @@
           <tr *ngFor="let customer of customers">
 
             <td>{{ customer.customerId }}</td>
+
             <td>{{ customer.customerName }}</td>
+
             <td>{{ customer.emailAddress }}</td>
+
             <td>{{ customer.mobileNumber }}</td>
+
             <td>{{ customer.city }}</td>
 
             <td class="actions">
@@ -86,7 +98,7 @@
           </tr>
 
           <tr *ngIf="customers.length === 0">
-            <td colspan="6">
+            <td colspan="6" class="empty">
               No customers found.
             </td>
           </tr>
@@ -101,11 +113,23 @@
 
 </div>
 
-<!-- CUSTOMER MODAL -->
+<!-- CUSTOMER POPUP -->
 
-<app-customer-form
+<div
+  class="modal-overlay"
   *ngIf="showCustomerModal"
-  [customerId]="selectedCustomerId"
-  (closeModal)="closeCustomerModal()"
-  (customerSaved)="onCustomerSaved($event)">
-</app-customer-form>
+  (click)="closeCustomerModal()">
+
+  <div
+    class="modal-content"
+    (click)="$event.stopPropagation()">
+
+    <app-customer-form
+      [customerId]="selectedCustomerId"
+      (closeModal)="closeCustomerModal()"
+      (customerSaved)="onCustomerSaved($event)">
+    </app-customer-form>
+
+  </div>
+
+</div>

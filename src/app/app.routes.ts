@@ -25,6 +25,9 @@ from './features/invoices/pages/invoice-list/invoice-list';
 import { StudentListComponent }
 from './features/student/pages/student-list/student-list';
 
+import { ProductList }
+from './features/products/pages/product-list/product-list';
+
 import { authGuard }
 from './core/guards/auth.guard';
 
@@ -73,10 +76,15 @@ export const routes: Routes = [
         component: PaymentForm
       },
 
-      // STUDENT
       {
         path: 'students',
         component: StudentListComponent
+      },
+
+      // PRODUCT
+      {
+        path: 'products',
+        component: ProductList
       }
 
     ]

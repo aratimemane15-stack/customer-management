@@ -1,0 +1,280 @@
+
+<div class="page-container">
+
+  <!-- HEADER -->
+
+  <div class="page-header">
+
+    <div>
+      <h1>Product Management</h1>
+      <p>Manage and monitor all product records.</p>
+    </div>
+
+    <button
+      type="button"
+      class="add-btn"
+      (click)="addProduct()">
+
+      <span>+</span> Add Product
+
+    </button>
+
+  </div>
+
+  <!-- STATISTICS -->
+
+  <div class="stats">
+
+    <div class="stat-card">
+      <span>Total Products</span>
+      <h2>{{ totalProducts() }}</h2>
+    </div>
+
+    <div class="stat-card">
+      <span>Filtered Products</span>
+      <h2>{{ filteredCount() }}</h2>
+    </div>
+
+    <div class="stat-card">
+      <span>Current Page</span>
+      <h2>{{ currentPage() }} / {{ totalPages() }}</h2>
+    </div>
+
+  </div>
+
+  <!-- PRODUCT TABLE -->
+
+  <div class="table-card">
+
+    <div class="table-header">
+
+      <div>
+        <h2>Product Records</h2>
+        <p>View and manage product information.</p>
+      </div>
+
+      <div class="search-box">
+
+        <input
+          type="text"
+          placeholder="Search by ID or product name..."
+          [value]="searchText()"
+          (input)="onSearch($event)">
+
+      </div>
+
+    </div>
+
+    <!-- SUCCESS -->
+
+    @if (success()) {
+      <div class="success-message">
+        {{ success() }}
+      </div>
+    }
+
+    <!-- LOADING -->
+
+    @if (loading()) {
+
+      <div class="message">
+        <div class="loader"></div>
+        <p>Loading products...</p>
+      </div>
+
+    }
+
+    <!-- ERROR -->
+
+    @if (error()) {
+
+      <div class="error-message">
+
+        <p>{{ error() }}</p>
+
+        <button
+          type="button"
+          class="retry-btn"
+          (click)="loadProducts()">
+
+          Retry
+
+        </button>
+
+      </div>
+
+    }
+
+    <!-- TABLE -->
+
+    @if (!loading() && !error()) {
+
+      <div class="table-wrapper">
+
+        <table>
+
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Product Name</th>
+              <th>Rate (₹)</th>
+              <th>GST (%)</th>
+              <th>Stock Quantity</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            @for (
+              product of paginatedProducts();
+              track product.productId
+            ) {
+
+              <tr>
+
+                <td>{{ product.productId }}</td>
+
+                <td class="product-name">
+                  {{ product.productName || '-' }}
+                </td>
+
+                <td>{{ product.rate }}</td>
+
+                <td>{{ product.gst }}%</td>
+
+                <td>{{ product.stockQuantity }}</td>
+
+                <td>
+
+                  <div class="actions">
+
+                    <button
+                      type="button"
+                      class="edit-btn"
+                      [disabled]="deleting()"
+                      (click)="editProduct(product.productId)">
+
+                      Edit
+
+                    </button>
+
+                    <button
+                      type="button"
+                      class="delete-btn"
+                      [disabled]="deleting()"
+                      (click)="delete(product.productId)">
+
+                      {{ deleting() ? 'Please wait...' : 'Delete' }}
+
+                    </button>
+
+                  </div>
+
+                </td>
+
+              </tr>
+
+            } @empty {
+
+              <tr>
+
+                <td colspan="6" class="empty">
+
+                  <div class="empty-content">
+                    <h3>No Products Found</h3>
+                    <p>No product records match your search.</p>
+                  </div>
+
+                </td>
+
+              </tr>
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <!-- PAGINATION -->
+
+      <div class="pagination">
+
+        <div class="pagination-info">
+
+          Showing
+          <strong>{{ startRecord() }}</strong>
+          to
+          <strong>{{ endRecord() }}</strong>
+          of
+          <strong>{{ filteredCount() }}</strong>
+          products
+
+        </div>
+
+        <div class="pagination-controls">
+
+          <button
+            type="button"
+            [disabled]="currentPage() === 1"
+            (click)="previousPage()">
+
+            Previous
+
+          </button>
+
+          <span class="page-number">
+            {{ currentPage() }} / {{ totalPages() }}
+          </span>
+
+          <button
+            type="button"
+            [disabled]="currentPage() === totalPages()"
+            (click)="nextPage()">
+
+            Next
+
+          </button>
+
+        </div>
+
+      </div>
+
+    }
+
+  </div>
+
+</div>
+
+<!-- PRODUCT MODAL -->
+
+<div
+  class="modal-overlay"
+  *ngIf="showProductModal()"
+  (click)="closeProductModal()">
+
+  <div
+    class="modal-content"
+    (click)="$event.stopPropagation()">
+
+    <button
+      type="button"
+      class="close-btn"
+      (click)="closeProductModal()">
+
+      &times;
+
+    </button>
+
+    <app-product-form
+      [productId]="selectedProductId()"
+      (saved)="onProductSaved()"
+      (cancelled)="closeProductModal()">
+
+    </app-product-form>
+
+  </div>
+
+</div>

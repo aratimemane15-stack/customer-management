@@ -1,0 +1,175 @@
+
+<div class="page-container">
+
+  <div class="form-card">
+
+    <!-- HEADER -->
+
+    <div class="form-header">
+
+      <div>
+        <h2>
+          {{ isEditMode ? 'Edit Product' : 'Add Product' }}
+        </h2>
+
+        <p>Enter product information below.</p>
+      </div>
+
+    </div>
+
+    <!-- LOADING -->
+
+    <div *ngIf="loading" class="loading-message">
+      Loading product details...
+    </div>
+
+    <!-- ERROR -->
+
+    <div *ngIf="error" class="error-message">
+      {{ error }}
+    </div>
+
+    <!-- FORM -->
+
+    <form
+      [formGroup]="productForm"
+      (ngSubmit)="saveProduct()">
+
+      <div class="form-grid">
+
+        <!-- PRODUCT NAME -->
+
+        <div class="form-group">
+
+          <label>Product Name</label>
+
+          <input
+            type="text"
+            formControlName="productName"
+            placeholder="Enter product name">
+
+          <small
+            *ngIf="
+              productForm.controls.productName.touched &&
+              productForm.controls.productName.invalid
+            ">
+
+            Product name is required (minimum 2 characters).
+
+          </small>
+
+        </div>
+
+        <!-- RATE -->
+
+        <div class="form-group">
+
+          <label>Rate (₹)</label>
+
+          <input
+            type="number"
+            formControlName="rate"
+            placeholder="Enter rate"
+            min="0"
+            step="0.01">
+
+          <small
+            *ngIf="
+              productForm.controls.rate.touched &&
+              productForm.controls.rate.invalid
+            ">
+
+            Please enter a valid rate.
+
+          </small>
+
+        </div>
+
+        <!-- GST -->
+
+        <div class="form-group">
+
+          <label>GST (%)</label>
+
+          <input
+            type="number"
+            formControlName="gst"
+            placeholder="Enter GST"
+            min="0"
+            step="0.01">
+
+          <small
+            *ngIf="
+              productForm.controls.gst.touched &&
+              productForm.controls.gst.invalid
+            ">
+
+            Please enter valid GST.
+
+          </small>
+
+        </div>
+
+        <!-- STOCK QUANTITY -->
+
+        <div class="form-group">
+
+          <label>Stock Quantity</label>
+
+          <input
+            type="number"
+            formControlName="stockQuantity"
+            placeholder="Enter stock quantity"
+            min="0"
+            step="1">
+
+          <small
+            *ngIf="
+              productForm.controls.stockQuantity.touched &&
+              productForm.controls.stockQuantity.invalid
+            ">
+
+            Enter a valid non-negative whole number.
+
+          </small>
+
+        </div>
+
+      </div>
+
+      <!-- BUTTONS -->
+
+      <div class="form-actions">
+
+        <button
+          type="button"
+          class="cancel-btn"
+          (click)="cancel()"
+          [disabled]="saving">
+
+          Cancel
+
+        </button>
+
+        <button
+          type="submit"
+          class="submit-btn"
+          [disabled]="loading || saving || productForm.invalid">
+
+          {{
+            saving
+              ? 'Please wait...'
+              : isEditMode
+                ? 'Update Product'
+                : 'Save Product'
+          }}
+
+        </button>
+
+      </div>
+
+    </form>
+
+  </div>
+
+</div>
